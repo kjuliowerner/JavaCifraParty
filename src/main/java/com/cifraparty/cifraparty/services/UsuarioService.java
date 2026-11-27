@@ -1,0 +1,106 @@
+package com.cifraparty.cifraparty.services;
+
+import org.springframework.stereotype.Service;
+
+import com.cifraparty.cifraparty.repositories.UsuarioRepository;
+import com.cifraparty.cifraparty.entities.Usuario;
+import com.cifraparty.cifraparty.enums.TipoUsuario;
+
+import java.util.List;
+
+@Service 
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+
+    public UsuarioService(UsuarioRepository usuarioRepository){
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    // listar todos os users
+    public List<Usuario> listarTodosUsuarios(){
+        return usuarioRepository.findAll();
+    }
+
+    // inserir novo user
+
+    public Usuario inserir(Usuario usuario){
+
+        // validação de campos em branco
+    
+        if (usuario.getNomeUsuario() == null || usuario.getNomeUsuario().trim().isEmpty()){
+            throw new RuntimeException("O nome do usuário não pode estar em branco!");  
+        }
+
+        if (usuario.getEmailUsuario() == null || usuario.getEmailUsuario().trim().isEmpty()){
+            throw new RuntimeException("O e-mail do usuário não pode estar em branco!");
+        }
+
+        if (usuario.getSenhaUsuario() == null || usuario.getSenhaUsuario().trim().isEmpty()){
+            throw new RuntimeException("A senha do usuário não pode estar em branco!");
+        }
+
+        if (usuario.getSenhaUsuario().length() < 6){
+            throw new RuntimeException("A senha deve ter pelo menos 6 dígitos!");
+        }
+
+        usuarioRepository.findByEmailUsuario(usuario.getEmailUsuario()).ifPresent(usuarioExistente -> {
+            throw new RuntimeException("Um usuário já está cadastrado com esse e-mail!");
+        });
+
+        usuario.setTipoUsuario(TipoUsuario.COMMON);
+
+        return usuarioRepository.save(usuario);
+    }
+
+    // buscar user por id
+
+    public Usuario buscarUsuarioId(Long id){
+
+        return usuarioRepository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado! ID: " + id));
+    }
+
+    // atualizar os dados de um user existente
+
+    public Usuario atualizar(Long id, Usuario usuarioAtualizado){
+
+        Usuario usuarioExistente = buscarUsuarioId(id);
+
+        if (usuarioAtualizado.getNomeUsuario() == null || usuarioAtualizado.getNomeUsuario().trim().isEmpty()){
+            throw new RuntimeException("O campo do nome do usuário não pode estar em branco!");
+        }
+        
+        if (usuarioAtualizado.getEmailUsuario() == null || usuarioAtualizado.getEmailUsuario().trim().isEmpty()){
+            throw new RuntimeException("O campo do e-mail do usuário não pode estar em branco!");
+        }
+
+        usuarioRepository.findByEmailUsuario(usuarioAtualizado.getEmailUsuario()).ifPresent(outroUsuario -> {
+            if (!outroUsuario.getIdUsuarioPK().equals(id)){
+                throw new RuntimeException("Este e-mail já está sendo utilizado por outro usuário!");
+            }
+        });
+
+        if (usuarioAtualizado.getSenhaUsuario() == null || usuarioAtualizado.getSenhaUsuario().trim().isEmpty()){
+            throw new RuntimeException("O campo da senha do usuário não pode estar em branco!");
+        }
+
+        if (usuarioAtualizado.getSenhaUsuario().length() < 6){
+            throw new RuntimeException("A senha deve ter ao menos 6 dígitos!");
+        }
+
+        usuarioExistente.setNomeUsuario(usuarioAtualizado.getNomeUsuario());
+        usuarioExistente.setEmailUsuario(usuarioAtualizado.getEmailUsuario());
+        usuarioExistente.setSenhaUsuario(usuarioAtualizado.getSenhaUsuario());
+
+        return usuarioRepository.save(usuarioExistente);
+    }
+
+    // deletar user existente
+
+    public void deletar(Long id){
+    
+        Usuario usuario = buscarUsuarioId(id);
+
+        usuarioRepository.delete(usuario);
+    }
+}
