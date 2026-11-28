@@ -1,6 +1,7 @@
 package com.cifraparty.cifraparty.services;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import com.cifraparty.cifraparty.repositories.UsuarioRepository;
 import com.cifraparty.cifraparty.entities.Usuario;
@@ -50,6 +51,9 @@ public class UsuarioService {
 
         usuario.setTipoUsuario(TipoUsuario.COMMON);
 
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        usuario.setSenhaUsuario(encoder.encode(usuario.getSenhaUsuario()));
+
         return usuarioRepository.save(usuario);
     }
 
@@ -90,9 +94,37 @@ public class UsuarioService {
 
         usuarioExistente.setNomeUsuario(usuarioAtualizado.getNomeUsuario());
         usuarioExistente.setEmailUsuario(usuarioAtualizado.getEmailUsuario());
-        usuarioExistente.setSenhaUsuario(usuarioAtualizado.getSenhaUsuario());
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        usuarioExistente.setSenhaUsuario(encoder.encode(usuarioAtualizado.getSenhaUsuario()));
 
         return usuarioRepository.save(usuarioExistente);
+    }
+
+    // método para validar login
+    public Usuario validarLoginUsuario(Usuario credentials){
+
+        if (credentials == null){
+            throw new RuntimeException("É necessário enviar as informações de login do usuário!");
+        }
+
+        if (credentials.getEmailUsuario() == null || credentials.getEmailUsuario().trim().isEmpty()){
+            throw new RuntimeException("O campo do e-mail do usuário não pode estar em branco!");
+        }
+
+        if (credentials.getSenhaUsuario() == null || credentials.getSenhaUsuario().trim().isEmpty()) {
+            throw new RuntimeException("A senha não pode estar em branco!");
+        }
+
+        Usuario usuarioExistente = usuarioRepository.findByEmailUsuario(credentials.getEmailUsuario()).orElseThrow(() -> new RuntimeException("E-mail ou senha inválidos!"));
+
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        boolean senhaValida = encoder.matches(credentials.getSenhaUsuario(), usuarioExistente.getSenhaUsuario());
+
+        if (!senhaValida){
+            throw new RuntimeException("E-mail ou senha inválidos!");
+        }
+
+        return usuarioExistente;
     }
 
     // deletar user existente

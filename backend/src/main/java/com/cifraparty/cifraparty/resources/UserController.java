@@ -65,4 +65,15 @@ public class UserController {
         usuarioService.deletar(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
+
+    // método de login user
+    @PostMapping("/login")
+    public ResponseEntity<Usuario> fazerLogin(@RequestBody Usuario credentials) {
+        try {
+            Usuario usuarioAutenticado = usuarioService.validarLoginUsuario(credentials);
+            return ResponseEntity.status(HttpStatus.OK).body(usuarioAutenticado);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
+        }
+    }
 }

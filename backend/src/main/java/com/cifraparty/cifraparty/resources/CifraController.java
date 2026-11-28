@@ -4,16 +4,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.CifraService;
 
 import com.cifraparty.cifraparty.entities.Cifra;
-import com.cifraparty.cifraparty.enums.StatusCifra;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,8 +43,8 @@ public class CifraController {
 
     // Corrigido para receber o idMusica via URL
     @PostMapping("/musica/{idMusica}")
-    public ResponseEntity<Cifra> inserir(@PathVariable Long idMusica, @RequestBody Cifra cifra) {
-        Cifra novaCifra = cifraService.inserir(idMusica, cifra);      
+    public ResponseEntity<Cifra> inserir(@PathVariable Long idUsuario, @PathVariable Long idMusica, @RequestBody Cifra cifra) {
+        Cifra novaCifra = cifraService.inserir(idUsuario, idMusica, cifra);      
         return ResponseEntity.status(HttpStatus.CREATED).body(novaCifra);
     }
 

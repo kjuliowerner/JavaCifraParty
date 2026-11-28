@@ -3,8 +3,10 @@ package com.cifraparty.cifraparty.services;
 import org.springframework.stereotype.Service;
 
 import com.cifraparty.cifraparty.repositories.ArtistaRepository;
+import com.cifraparty.cifraparty.repositories.GeneroRepository;
 import com.cifraparty.cifraparty.repositories.MusicaRepository;
 import com.cifraparty.cifraparty.entities.Artista;
+import com.cifraparty.cifraparty.entities.Genero;
 import com.cifraparty.cifraparty.entities.Musica;
 
 import java.util.ArrayList;
@@ -15,10 +17,12 @@ public class MusicaService {
 
     private final ArtistaRepository artistaRepository;
     private final MusicaRepository musicaRepository;
+    private final GeneroRepository generoRepository;
 
-    public MusicaService(MusicaRepository musicaRepository, ArtistaRepository artistaRepository){
+    public MusicaService(MusicaRepository musicaRepository, ArtistaRepository artistaRepository, GeneroRepository generoRepository){
         this.musicaRepository = musicaRepository;
         this.artistaRepository = artistaRepository;
+        this.generoRepository = generoRepository;
     }
 
     // metodo listar todos
@@ -45,6 +49,9 @@ public class MusicaService {
         // valida se os artistas existem no banco de dados
         List<Artista> artistasValidados = validarArtistas(musica.getArtistas());
 
+        // valida se os generos existem no banco de dados
+        List<Genero> generosValidados = validarGeneros(musica.getGeneros());
+
         // verifica se algum desses artistas já possui música com esse nome
         for (Artista artista : artistasValidados){
             if (musicaRepository.existsByNomeMusicaIgnoreCaseAndArtistas_IdArtistaPK(musica.getNomeMusica().trim(), artista.getIdArtistaPK())){
@@ -53,13 +60,14 @@ public class MusicaService {
         }
 
         musica.setArtistas(artistasValidados);
+        musica.setGeneros(generosValidados);
         return musicaRepository.save(musica);
     }
 
     // validar artistas
     public List<Artista> validarArtistas(List<Artista> artistas){
         if (artistas == null || artistas.isEmpty()){
-            throw new RuntimeException("É necessário ter ao menos 1 artistas vinculado à uma música!");
+            throw new RuntimeException("É necessário ter ao menos 1 artista vinculado à uma música!");
         }
 
         List<Artista> artistasValidados = new ArrayList<>();
@@ -72,6 +80,25 @@ public class MusicaService {
             artistasValidados.add(artistaBanco);
         }
         return artistasValidados;
+    }
+
+    // validar generos
+    public List<Genero> validarGeneros(List<Genero> generos){
+        if (generos == null || generos.isEmpty()){
+            throw new RuntimeException("É necessário ter ao menos 1 gênero vinculado à uma música!");
+        }
+
+        List<Genero> generosValidados = new ArrayList<>();
+
+        for (Genero g : generos){
+            if (g.getIdGeneroPK() == null){
+                throw new RuntimeException("O ID do gênero deve ser informado!");
+            }
+            Genero generoBanco = generoRepository.findById(g.getIdGeneroPK()).orElseThrow(() -> new RuntimeException("Gênero não encontrado com o ID: " + g.getIdGeneroPK()));
+            generosValidados.add(generoBanco);
+        }
+
+        return generosValidados;
     }
 
     // método para atualizar uma música
@@ -88,6 +115,8 @@ public class MusicaService {
 
         List<Artista> artistasValidados = validarArtistas(musica.getArtistas());
 
+        List<Genero> generosValidados = validarGeneros(musica.getGeneros());
+
         for (Artista artista : artistasValidados){
             if (musicaRepository.existsByNomeMusicaIgnoreCaseAndArtistas_IdArtistaPKAndIdMusicaPKNot(musica.getNomeMusica(), artista.getIdArtistaPK(), id)){
                 
@@ -98,8 +127,14 @@ public class MusicaService {
         musicaExistente.setNomeMusica(musica.getNomeMusica());
         musicaExistente.setTomMusica(musica.getTomMusica());
         musicaExistente.setArtistas(artistasValidados);
+        musicaExistente.setGeneros(generosValidados);
 
         return musicaRepository.save(musicaExistente);
+    }
+
+    // retornar a lista de musica de um artista em ordem alfabetica
+    public List<Musica> listarMusicasPorArtistaOrdenadas(Long artistaId) {
+        return musicaRepository.findByArtistas_IdArtistaPKOrderByNomeMusicaAsc(artistaId);
     }
 
     // método para deletar

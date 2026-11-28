@@ -6,8 +6,10 @@ import org.springframework.stereotype.Service;
 
 import com.cifraparty.cifraparty.repositories.CifraRepository;
 import com.cifraparty.cifraparty.repositories.MusicaRepository;
+import com.cifraparty.cifraparty.repositories.UsuarioRepository;
 import com.cifraparty.cifraparty.entities.Cifra;
 import com.cifraparty.cifraparty.entities.Musica;
+import com.cifraparty.cifraparty.entities.Usuario;
 import com.cifraparty.cifraparty.enums.StatusCifra;
 
 @Service 
@@ -15,10 +17,12 @@ public class CifraService {
 
     private final CifraRepository cifraRepository;
     private final MusicaRepository musicaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public CifraService(CifraRepository cifraRepository, MusicaRepository musicaRepository){
+    public CifraService(CifraRepository cifraRepository, MusicaRepository musicaRepository, UsuarioRepository usuarioRepository){
         this.cifraRepository = cifraRepository;
         this.musicaRepository = musicaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     // listar todos as cifras
@@ -32,13 +36,16 @@ public class CifraService {
     }
 
     // inserir nova cifra
-    public Cifra inserir(Long idMusica, Cifra cifra){
+    public Cifra inserir(Long idUsuario, Long idMusica, Cifra cifra){
 
         if (cifra == null){
             throw new RuntimeException("Os dados da cifra devem ser informados!");
         }
 
         Musica musicaBuscada = validarMusica(idMusica);
+
+        // valida se o usuario autor realmente existe
+        Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow(() -> new RuntimeException("Usuário não encontrado com o ID: " + idUsuario));
         
         if (cifra.getConteudoCifra() == null || cifra.getConteudoCifra().trim().isEmpty()){
             throw new RuntimeException("O campo da cifra não pode estar em branco!");
@@ -68,6 +75,7 @@ public class CifraService {
 
         cifra.setStatusCifra(StatusCifra.PENDENTE);
         cifra.setMusica(musicaBuscada);
+        cifra.setUsuario(usuario);
         
         return cifraRepository.save(cifra);
     }

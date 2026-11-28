@@ -33,6 +33,18 @@ public class Cifra {
     @JoinColumn(name = "musica", nullable = false)
     private Musica musica;
 
+    @ManyToOne
+    @JoinColumn(name = "usuario_idUsuarioPK", nullable = false)
+    private Usuario usuario;
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
     public Musica getMusica() {
         return musica;
     }

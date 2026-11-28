@@ -14,4 +14,6 @@ public interface MusicaRepository extends JpaRepository<Musica, Long> {
 
     // Mesma verificação, mas ignorando a própria música que está sendo editada (para o atualizar)
     boolean existsByNomeMusicaIgnoreCaseAndArtistas_IdArtistaPKAndIdMusicaPKNot(String nomeMusica, Long idArtistaPK, Long idMusicaPK);
+
+    List<Musica> findByArtistas_IdArtistaPKOrderByNomeMusicaAsc(Long artistaId);
 }

@@ -2,8 +2,12 @@ package com.cifraparty.cifraparty.services;
 
 import org.springframework.stereotype.Service;
 
+import com.cifraparty.cifraparty.entities.Artista;
 import com.cifraparty.cifraparty.entities.Genero;
+import com.cifraparty.cifraparty.entities.Musica;
+import com.cifraparty.cifraparty.repositories.ArtistaRepository;
 import com.cifraparty.cifraparty.repositories.GeneroRepository;
+import com.cifraparty.cifraparty.repositories.MusicaRepository;
 
 import java.util.List;
 
@@ -11,9 +15,13 @@ import java.util.List;
 public class GeneroService {
 
     private final GeneroRepository generoRepository;
+    private final ArtistaRepository artistaRepository;
+    private final MusicaRepository musicaRepository;
 
-    public GeneroService(GeneroRepository generoRepository){
+    public GeneroService(GeneroRepository generoRepository, ArtistaRepository artistaRepository, MusicaRepository musicaRepository){
         this.generoRepository = generoRepository;
+        this.artistaRepository = artistaRepository;
+        this.musicaRepository = musicaRepository;
     }
 
     // listar todos os generos
@@ -61,6 +69,22 @@ public class GeneroService {
     // deletar genero
     public void deletar(Long id){
         Genero genero = listarPorId(id);
+
+        // 1. Exclui todos os artistas que possuem este gênero
+        List<Artista> artistas = artistaRepository.findAll();
+        for (Artista artista : artistas) {
+            if (artista.getGeneros().contains(genero)) {
+                artistaRepository.delete(artista);
+            }
+        }
+
+        // 2. Exclui todas as músicas que possuem este gênero
+        List<Musica> musicas = musicaRepository.findAll();
+        for (Musica musica : musicas) {
+            if (musica.getGeneros().contains(genero)) {
+                musicaRepository.delete(musica);
+            }
+        }
 
         generoRepository.delete(genero);
     }
