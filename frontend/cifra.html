@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tela de Cifras</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous" />
+
+  <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+    crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+        
+        .acorde {
+            color: #ff007f; 
+            font-weight: bold;
+        }
+        
+        .video-fixo {
+            position: sticky;
+            top: 20px;
+        }
+
+        #container-video iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+            
+        }
+    </style>
+</head>
+<body>
+    <div id="header-container"></div>
+    
+    <div id="bodyCifra" class="container mt-10">
+
+      <div id="cabecalho-cifra" class="mb-4"></div>
+
+        <div class="row">
+
+          <div class="col-1 text-center">
+              <button id="scroll" type="button" class="tooltip-btn rounded-pill" data-tooltip="Rolagem Automática" aria-label="rolagem" onclick="rolagemAutomatica()">
+            <i class="bi bi-caret-down-square"></i>
+            </button>
+              <div>
+              <button id="aumentar-tom" type="button" class="tooltip-btn mt-5 mb-5 rounded-pill" data-tooltip="Aumentar o tom +1"><b>+</b></button>
+            </div>
+              <div>
+              <button id="diminuir-tom" type="button" class="tooltip-btn mb-5 rounded-pill" data-tooltip="Diminuir o tom -1"><b>-</b></button>
+            </div>
+            <div>
+              <button id="resetar-tom" type="button" class="tooltip-btn mb-5 mt-5 rounded-pill" data-tooltip="Resetar o tom"><b>=</b></button>
+            </div>
+          
+          </div>
+        
+
+          <div class="col-7 mb-4">
+                <div id="card-cifras" class="card p-4" style="color: black; background-color: beige; border: 1px black; ">
+                    <pre id="texto-cifra" class="font-monospace mb-0" style="white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; font-size: 16px; line-height: 1.8;"></pre>
+                </div>
+
+                <!-- Seção de Avaliação e Comentários do Usuário -->
+                <div class="mt-5 border-top border-secondary pt-4">
+                    <h4>Avaliar esta Cifra</h4>
+                    <div class="mb-4">
+                        <button class="btn btn-outline-warning btn-sm" onclick="enviarAvaliacao(1)">1 ⭐</button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="enviarAvaliacao(2)">2 ⭐</button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="enviarAvaliacao(3)">3 ⭐</button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="enviarAvaliacao(4)">4 ⭐</button>
+                        <button class="btn btn-outline-warning btn-sm" onclick="enviarAvaliacao(5)">5 ⭐</button>
+                    </div>
+                    <p id="status-avaliacao" class="mt-2" role="status" aria-live="polite"></p> 
+
+                    <h4 style="font-weight: bold;">Comentários</h4>
+                    <div id="lista-comentarios" class="mb-3"></div>
+
+                    <form id="form-comentario">
+                        <textarea class="form-control bg-dark text-white border-secondary mb-2" rows="2" placeholder="Escreva seu comentário..." required></textarea>
+                        <button type="submit" class="btn btn-sm btn-outline-light">Comentar</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col">
+              <div class="video-fixo">
+                <h5 class="mb-3 text-center mb-5"><b>Vídeo da Música</b></h5>
+                <div id="container-video" class="ratio ratio-16x9 border border-secondary rounded overflow-hidden bg-black">
+                </div>
+              </div>
+
+              <div id="cifra-analise" class="text-center mt-10">
+                <h2 style="font-family: 'Poppins', Tahoma, Geneva, Verdana, sans-serifs; font-weight: bold;">Enviar sua versão de cifra!</h2>
+                <p class="text-secondary">Compartilhe sua versão para análise da equipe.</p>
+                <form id="form-cifra-analise" class="text-start" onsubmit="enviarCifraParaAnalise(event)">
+      
+            <div class="mb-3">
+              <label for="nome-musica" class="form-label">Nome da Música</label>
+              <input type="text" id="nome-musica" name="nomeMusica" class="form-control" required>
+            </div>
+            
+            <div class="mb-3">
+              <label for="tom-musica" class="form-label">Tom</label>
+              <input type="text" id="tom-musica" name="tomMusica" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="tom-musica" class="form-label">Gênero</label>
+              <input type="text" id="genero-musica" name="generoMusica" class="form-control" required>
+            </div>
+            
+            <label for="conteudo-cifra-analise" class="form-label">Sua cifra</label>
+            <textarea id="conteudo-cifra-analise" name="conteudoCifra" class="form-control mb-3" rows="10"
+              placeholder="Digite a letra e os acordes da sua versão..." required></textarea>
+            
+            <button id="botao-enviar-cifra" type="submit" class="btn-solid">Enviar Cifra</button>
+            <p id="status-envio-cifra" class="mt-2" role="status" aria-live="polite"></p>
+            </form>
+              </div>
+            </div>
+        </div>
+        
+    </div>
+   
+   
+    <script src="script/cifra.js"></script>
+
+
+
+
+</body>
+</html>

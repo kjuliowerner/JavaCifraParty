@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Artista - Cifra Party</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="bg-light">
+
+    <!-- Header dinâmico -->
+    <div id="header-container"></div>
+
+    <div class="container my-5">
+        <!-- Cabeçalho do Artista -->
+        <div class="row align-items-center mb-5 bg-white p-4 rounded shadow-sm">
+            <div class="col-md-3 text-center mb-3 mb-md-0">
+                <img id="artista-foto" src="https://via.placeholder.com/150" alt="Foto do Artista" class="rounded-circle shadow" style="width: 150px; height: 150px; object-fit: cover;">
+            </div>
+            <div class="col-md-9">
+                <h1 id="artista-nome" class="fw-bold mb-2">Carregando artista...</h1>
+                <span id="artista-genero" class="badge bg-secondary fs-6">Geral</span>
+            </div>
+        </div>
+
+        <!-- Lista de Músicas do Artista -->
+        <h3 class="mb-4 fw-bold">Músicas e Cifras</h3>
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Música</th>
+                            <th>Tom</th>
+                            <th style="width: 150px;">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-musicas-artista">
+                        <tr>
+                            <td colspan="3" class="text-secondary text-center">Buscando músicas...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script/artista.js"></script>
+</body>
+</html>

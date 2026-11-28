@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tela de Cadastro</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL"
+        crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <header class="position-absolute top-0 start-0 p-4">
+        <a href="index.html">
+            <img src="imagens/logo1.png" alt="Logotipo do Cifras Party" class="img-fluid" width="180"
+            style="max-width: 400px">
+        </a>       
+    </header>
+
+    <div class="container mt-5">
+
+        <div class="d-flex row justify-content-center align-items-center" style="height: 100vh;">
+
+            <div class="w-100 " style="max-width: 400px;">
+
+                <div class="mb-3 text-center">
+                    <h2 id="loginTitulo" class="text-center mb-4">Cadastro</h2>
+                    <h3 id="loginSubtitulo" class="text-center mb-4 mt-1" style="font-weight: bold;">Create new Account
+                    </h3>
+                </div>
+
+                <div id="cadastroForm" class="auth-card col-md-6 border p-4 rounded shadow ">
+
+                    <form > <!-- Adicione o atributo action e method ao formulário -->
+                        <div class="mb-3" style="margin-top: 30px;">
+                            <label for="nome" class="form-label">Nome</label>
+                            <input type="text" class="form-control" name="nomeUsuario" id="nome" placeholder="Seu nome">
+                        </div>
+                        <div class="mb-3" style="margin-top: 30px;">
+                            <label for="email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" name="emailUsuario" id="email" placeholder="nome@exemplo.com">
+                        </div>
+                        <div class="mb-3" style="margin-top: 30px;">
+                            <label for="senha" class="form-label">Senha</label>
+                            <input type="password" class="form-control" name="senhaUsuario" id="senha" placeholder="Sua senha">
+                        </div>
+                        <div class="mb-3" style="margin-top: 30px;">
+                            <label for="confirmarSenha" class="form-label">Confirmar Senha</label>
+                            <input type="password" class="form-control" name="confirmarSenha" id="confirmarSenha" placeholder="Confirme sua senha">
+                        </div>
+                        <button type="submit" class="btn btn-rosa w-100" style="margin-top: 30px;">Cadastrar</button>
+                        <p class="text-center mt-5">Já tem uma conta? <a href="login.html"
+                                class="btn btn-link w-100">Faça login</a></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="script/cadastro.js"></script>
+    
+
+</body>
+
+</html>
