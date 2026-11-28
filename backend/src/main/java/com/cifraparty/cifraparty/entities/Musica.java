@@ -31,6 +31,22 @@ public class Musica {
     @OneToMany(mappedBy = "musica", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Cifra> cifras;
 
+    @ManyToMany
+    @JoinTable(
+    name = "musica_genero",
+    joinColumns = @JoinColumn(name = "idMusicaPK"),
+    inverseJoinColumns = @JoinColumn(name = "idGeneroPK")
+    )
+    private List<Genero> generos = new ArrayList<>();
+
+    public List<Genero> getGeneros() {
+        return generos;
+    }
+
+    public void setGeneros(List<Genero> generos) {
+        this.generos = generos;
+    }
+
     public List<Cifra> getCifras() {
         return cifras;
     }

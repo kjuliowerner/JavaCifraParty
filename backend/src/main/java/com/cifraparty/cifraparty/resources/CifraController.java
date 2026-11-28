@@ -57,13 +57,6 @@ public class CifraController {
         return ResponseEntity.status(HttpStatus.OK).body(cifraAtualizada);
     }
 
-    // Adicionado o endpoint de moderação/status para o Admin
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<Cifra> alterarStatus(@PathVariable Long id, @RequestParam StatusCifra novoStatus) {
-        Cifra cifraAtualizada = cifraService.alterarStatus(id, novoStatus);
-        return ResponseEntity.status(HttpStatus.OK).body(cifraAtualizada);
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id){
         cifraService.deletar(id);
