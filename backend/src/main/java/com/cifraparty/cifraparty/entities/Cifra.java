@@ -4,6 +4,8 @@ import com.cifraparty.cifraparty.enums.StatusCifra;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "cifra")
 public class Cifra {
@@ -36,6 +38,28 @@ public class Cifra {
     @ManyToOne
     @JoinColumn(name = "usuario_idUsuarioPK", nullable = false)
     private Usuario usuario;
+
+    @OneToMany(mappedBy = "cifra", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comentario> comentarios;
+
+    @OneToMany(mappedBy = "cifra", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Avaliacao> avaliacoes;
+
+    public List<Comentario> getComentarios() {
+        return comentarios;
+    }
+
+    public void setComentarios(List<Comentario> comentarios) {
+        this.comentarios = comentarios;
+    }
+
+    public List<Avaliacao> getAvaliacoes() {
+        return avaliacoes;
+    }
+
+    public void setAvaliacoes(List<Avaliacao> avaliacoes) {
+        this.avaliacoes = avaliacoes;
+    }
 
     public Usuario getUsuario() {
         return usuario;

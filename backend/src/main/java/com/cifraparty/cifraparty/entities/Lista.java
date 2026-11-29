@@ -1,5 +1,8 @@
 package com.cifraparty.cifraparty.entities;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 
 @Entity 
@@ -13,6 +16,34 @@ public class Lista {
 
     @Column(name = "nomeLista", nullable = false, length = 100)
     private String nomeLista;
+
+    @ManyToOne 
+    @JoinColumn(name = "idUsuarioPK", nullable = false)
+    private Usuario usuario;
+
+    @ManyToMany
+    @JoinTable(
+        name = "lista_cifra",
+        joinColumns = @JoinColumn(name = "idListaPK"),
+        inverseJoinColumns = @JoinColumn(name = "idCifraPK")
+    )
+    private List<Cifra> cifras = new ArrayList<>();
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public List<Cifra> getCifras() {
+        return cifras;
+    }
+
+    public void setCifras(List<Cifra> cifras) {
+        this.cifras = cifras;
+    }
 
     public Long getIdListaPK() {
         return idListaPK;
@@ -66,5 +97,5 @@ public class Lista {
     @Override
     public String toString() {
         return "Lista [idListaPK=" + idListaPK + ", nomeLista=" + nomeLista + "]";
-    }
+    }    
 }

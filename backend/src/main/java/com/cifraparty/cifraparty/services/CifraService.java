@@ -36,7 +36,7 @@ public class CifraService {
     }
 
     // inserir nova cifra
-    public Cifra inserir(Long idUsuario, Long idMusica, Cifra cifra){
+    public Cifra enviarCifraParaAnalise(Long idUsuario, Long idMusica, Cifra cifra){
 
         if (cifra == null){
             throw new RuntimeException("Os dados da cifra devem ser informados!");
@@ -133,7 +133,7 @@ public class CifraService {
     }
 
     // método exclusivo para o admin alterar o status da cifra
-    public Cifra alterarStatus(Long id, StatusCifra novoStatusCifra){
+    public Cifra updateStatus(Long id, StatusCifra novoStatusCifra){
         Cifra cifra = listarPorId(id);
         if (novoStatusCifra == null){
             throw new RuntimeException("O novo status deve ser informado!");

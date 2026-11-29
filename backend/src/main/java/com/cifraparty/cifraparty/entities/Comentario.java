@@ -14,6 +14,30 @@ public class Comentario {
     @Column(name = "conteudoComentario", nullable = false, columnDefinition = "LONGTEXT")
     private String conteudoComentario;
 
+    @ManyToOne
+    @JoinColumn(name = "Usuario_idUsuarioPK", nullable = false)
+    private Usuario usuario;
+
+    @ManyToOne
+    @JoinColumn(name = "Cifra_idCifraPK", nullable = false)
+    private Cifra cifra;
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public Cifra getCifra() {
+        return cifra;
+    }
+
+    public void setCifra(Cifra cifra) {
+        this.cifra = cifra;
+    }
+
     public Long getIdComentarioPK() {
         return idComentarioPK;
     }

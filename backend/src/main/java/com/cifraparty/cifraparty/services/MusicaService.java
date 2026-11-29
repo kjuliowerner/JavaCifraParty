@@ -37,6 +37,10 @@ public class MusicaService {
 
     // metodo inserir
     public Musica inserir(Musica musica){
+
+        if (musica == null){
+            throw new RuntimeException("Os dados da música devem ser informados!");
+        }
         
         if (musica.getNomeMusica() == null || musica.getNomeMusica().trim().isEmpty()){
             throw new RuntimeException("O campo do nome da música não pode estar em branco!");
@@ -103,6 +107,11 @@ public class MusicaService {
 
     // método para atualizar uma música
     public Musica atualizar(Long id, Musica musica){
+
+        if (musica == null){
+            throw new RuntimeException("Os dados atualizados da música devem ser informados!");
+        }
+
         Musica musicaExistente = listarPorId(id);
 
         if (musica.getNomeMusica() == null || musica.getNomeMusica().trim().isEmpty()){

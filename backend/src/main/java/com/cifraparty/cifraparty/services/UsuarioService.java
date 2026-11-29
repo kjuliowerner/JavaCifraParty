@@ -27,6 +27,10 @@ public class UsuarioService {
 
     public Usuario inserir(Usuario usuario){
 
+        if (usuario == null){
+            throw new RuntimeException("Os dados do usuário devem ser informados!");
+        }
+
         // validação de campos em branco
     
         if (usuario.getNomeUsuario() == null || usuario.getNomeUsuario().trim().isEmpty()){
@@ -67,6 +71,10 @@ public class UsuarioService {
     // atualizar os dados de um user existente
 
     public Usuario atualizar(Long id, Usuario usuarioAtualizado){
+
+        if (usuarioAtualizado == null){
+            throw new RuntimeException("Os dados atualizados do usuário devem ser informados!");
+        }
 
         Usuario usuarioExistente = buscarUsuarioId(id);
 
