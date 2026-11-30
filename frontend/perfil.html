@@ -27,91 +27,90 @@
     <div class="text-center my-4">
 
         <!-- Container da imagem com borda rosa do CifraParty -->
-
         <div class="position-relative d-inline-block">
-
-            <img id="avatarPreview" src="imagens/person-circle.svg" alt="Foto de Perfil" role="button" tabindex="0"
+            <img id="avatarPreview" src="imagens/person-circle.svg" alt="Foto de Perfil"
                 class="rounded-circle object-fit-cover border border-3"
                 style="width: 130px; height: 130px; border-color: #ff007f !important" />
         </div>
-
-
-
-        <input type="file" id="inputAvatar" name="avatar" accept="image/*" class="d-none" />
 
         <h3 id="textoPerfil" class="small text-secondary mt-2">
             Olá, <span id="nomeUsuario">nome</span>
         </h3>
 
-        <p class="small text-secondary mt-2 ">Gerencie suas informações de cadastro</p>
-
+        <p class="small text-secondary mt-2">Gerencie suas informações de cadastro</p>
 
         <div class="container mt-5">
             <div class="d-flex row justify-content-center align-items-center">
 
-
-                <div class="w-100 " style="max-width: 400px;">
-                    <div id="perfilForm" class="auth-card col-md-6 border p-4 rounded shadow mb-10 text-center">
-                        <h5 class="text-start fw-bold mb-3 border-bottom border-secondary pb-2">Informações pessoais
-                        </h5>
-                        <form>
-                            <div class="mb-3 text-start" style="margin-top: 30px;">
+                <div class="w-100" style="max-width: 400px;">
+                    <div class="auth-card col-md-6 border p-4 rounded shadow mb-10 text-center">
+                        <h5 class="text-start fw-bold mb-3 border-bottom border-secondary pb-2">Informações pessoais</h5>
+                        
+                        <form id="perfilForm">
+                            <!-- Nome -->
+                            <div class="mb-3 text-start" style="margin-top: 20px;">
                                 <label for="nome" class="form-label">Nome</label>
-                                <div class="input-goup">
-                                    <input type="text" class="form-control bg-dark text-white border-secudary"
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-dark text-white border-secondary"
                                         name="nomeUsuario" id="nome" disabled />
                                     <button class="btn btn-outline-light text-start" type="button"
                                         onclick="habilitarCampo('nome')">Editar</button>
                                 </div>
                             </div>
-                            <div class="mb-3 text-start" style="margin-top: 30px">
+
+                            <!-- E-mail -->
+                            <div class="mb-3 text-start" style="margin-top: 20px">
                                 <label for="email" class="form-label">E-mail</label>
-                                <div class="input-goup">
-                                    <input type="email" class="form-control bg-dark text-white border-secudary"
+                                <div class="input-group">
+                                    <input type="email" class="form-control bg-dark text-white border-secondary"
                                         name="emailUsuario" id="email" disabled />
                                     <button class="btn btn-outline-light text-start" type="button"
                                         onclick="habilitarCampo('email')">Editar</button>
                                 </div>
-
                             </div>
-                            <div class="mb-3 text-start" style="margin-top: 30px">
+
+                            <!-- Senha -->
+                            <div class="mb-3 text-start" style="margin-top: 20px">
                                 <label for="senha" class="form-label">Senha</label>
-                                <input type="password" class="form-control" name="senhaUsuario" id="senha" disabled />
+                                <div class="input-group">
+                                    <input type="password" class="form-control" name="senhaUsuario" id="senha" disabled />
+                                    <button class="btn btn-outline-light text-start" type="button"
+                                        onclick="habilitarCampo('senha')">Editar</button>
+                                </div>
+                            </div>
+
+                            <!-- Link da Foto (URL) -->
+                            <div class="mb-3 text-start" style="margin-top: 20px">
+                                <label for="urlFoto" class="form-label">Link da Foto (URL)</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-dark text-white border-secondary"
+                                        name="fotoPerfilUsuario" id="urlFoto" placeholder="https://exemplo.com/foto.jpg" disabled />
+                                    <button class="btn btn-outline-light text-start" type="button"
+                                        onclick="habilitarCampo('urlFoto')">Editar</button>
+                                </div>
                             </div>
 
                             <button type="submit" class="btn btn-rosa w-100" style="margin-top: 30px;">Salvar</button>
                         </form>
 
                     </div>
-
                 </div>
 
-
-
             </div>
-
-
         </div>
-        <div class="text-start">
+
+        <div class="text-start mt-4">
             <button class="btn btn-outline p-4 ms-5" type="button" onclick="fazerLogout()">
-                <a href="login.html" style="height: 50px; width: 50px;  text-align: left;">
+                <a href="login.html" style="height: 50px; width: 50px; text-align: left;">
                     <img src="imagens/door-open.svg" alt="Sair" class="img-fluid" width="50" style="max-width: 100px;">
                 </a>
-                <b
-                    style="font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; font-size: 30px; color: #ff007f;">Logout</b>
+                <b style="font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; font-size: 30px; color: #ff007f;">Logout</b>
             </button>
-
-
-
         </div>
 
     </div>
 
-
-
-    </div>
-    </div>
-
+    <script src="config.js"></script>
     <script src="script/perfil.js"></script>
 </body>
 

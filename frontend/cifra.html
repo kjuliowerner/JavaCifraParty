@@ -106,21 +106,25 @@
                 <p class="text-secondary">Compartilhe sua versão para análise da equipe.</p>
                 <form id="form-cifra-analise" class="text-start" onsubmit="enviarCifraParaAnalise(event)">
       
-            <div class="mb-3">
-              <label for="nome-musica" class="form-label">Nome da Música</label>
-              <input type="text" id="nome-musica" name="nomeMusica" class="form-control" required>
-            </div>
             
-            <div class="mb-3">
-              <label for="tom-musica" class="form-label">Tom</label>
-              <input type="text" id="tom-musica" name="tomMusica" class="form-control" required>
-            </div>
 
             <div class="mb-3">
-              <label for="tom-musica" class="form-label">Gênero</label>
-              <input type="text" id="genero-musica" name="generoMusica" class="form-control" required>
+              <label for="tom-musica" class="form-label">Tom</label>
+              <input type="text" id="tom-musica" name="tomCifra" class="form-control" required>
+            </div>
+
+
+            <div class="mb-3">
+              <label for="versao-cover" class="form-label">Versão (Ex: Acústico, Original)</label>
+              <input type="text" id="versao-cover" name="versaoCover" class="form-control" placeholder="Original">
             </div>
             
+            <div class="mb-3">
+              <label for="link-youtube" class="form-label">Link do YouTube (Opcional)</label>
+              <!-- Note que removemos o 'required' do final da tag -->
+              <input type="url" id="link-youtube" name="linkYoutubeCifra" class="form-control" placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+
             <label for="conteudo-cifra-analise" class="form-label">Sua cifra</label>
             <textarea id="conteudo-cifra-analise" name="conteudoCifra" class="form-control mb-3" rows="10"
               placeholder="Digite a letra e os acordes da sua versão..." required></textarea>
@@ -134,7 +138,7 @@
         
     </div>
    
-   
+    <script src="config.js"></script>
     <script src="script/cifra.js"></script>
 
 

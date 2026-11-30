@@ -1,4 +1,3 @@
-const API = 'http://localhost:8080';
 
 let conteudoBrutoOriginal = '';
 let tomOriginal = "";
@@ -40,32 +39,55 @@ function carregarHeader() {
         }).catch(() => {});
 }
 
-function carregarCifra(id) {
-    fetch(`${API}/musicas/${id}`)
-        .then(res => res.json())
-        .then(musica => {
-            const nomeArtista = musica.nomeArtista || (musica.artista ? musica.artista.nomeArtista : 'Artista');
-            tomOriginal = musica.tomMusica || 'C';
-            // Preenche o Cabeçalho
-            document.getElementById('cabecalho-cifra').innerHTML = `
-                <h1 class="mb-1">${musica.nomeMusica}</h1>
-                <p class="text-secondary fs-5 mb-2">${nomeArtista}</p>
-                <span class="badge bg-secondary me-2" style="color: white;">Tom: ${musica.tomMusica || 'N/A'}</span>
-                <span class="badge bg-dark border border-light" style="color: white;">Versão: ${musica.versaoCover || 'Original'}</span>
-            `;
-
-            conteudoBrutoOriginal = musica.conteudoCifra || '';
-            tomOriginal = musica.tomMusica;
-            tomAtual = musica.tomMusica;
-
-            // Formata e pinta os acordes dentro do texto da cifra
-            const cifraFormatada = destacarAcordes(conteudoBrutoOriginal);
-            document.getElementById('texto-cifra').innerHTML = cifraFormatada;
-
-            // Monta o player do YouTube do lado
-            renderizarVideoYoutube(musica.linkYoutubeCifra);
+function carregarCifra(idMusica) {
+    const cabecalho = document.getElementById('cabecalho-cifra');
+    
+    // Busca os dados da música
+    fetch(`${API}/musicas/${idMusica}`)
+        .then(res => {
+            if (!res.ok) throw new Error("Música não encontrada");
+            return res.json();
         })
-        .catch(err => console.error("Erro ao carregar cifra:", err));
+        // @ts-ignore
+        .then(musica => {
+            // Em seguida, busca as cifras/versões associadas a esta música
+            return fetch(`${API}/musicas/${idMusica}/cifras`)
+                .then(res => res.json())
+                .then(cifras => {
+                    if (!cifras || cifras.length === 0) {
+                        cabecalho.innerHTML = '<p class="text-danger">Música não encontrada.</p>';
+                        return;
+                    }
+
+                    // Pega a primeira cifra da lista (versão principal)
+                    const cifra = cifras[0];
+                    const nomeArtista = (musica.artistas && musica.artistas.length > 0) ? musica.artistas[0].nomeArtista : 'Artista desconhecido';
+
+                    // Preenche o cabeçalho usando os campos corretos da Música e da Cifra
+                    cabecalho.innerHTML = `
+                        <h1 class="mb-1" id="titulo">${musica.nomeMusica}</h1>
+                        <p class="text-secondary fs-5 mb-2">${nomeArtista}</p>
+                        <span class="badge bg-secondary me-2" style="color: white;">Tom: ${cifra.tomCifra || musica.tomCifra || 'N/A'}</span>
+                        <span class="badge bg-dark border border-light" style="color: white;">Versão: ${cifra.versaoCover || 'Original'}</span>
+                    `;
+
+                    conteudoBrutoOriginal = cifra.conteudoCifra || '';
+                    tomOriginal = cifra.tomCifra || musica.tomCifra || 'C';
+                    tomAtual = tomOriginal;
+
+                    // Formata e exibe a cifra na tela
+                    const cifraFormatada = destacarAcordes(conteudoBrutoOriginal);
+                    document.getElementById('texto-cifra').innerHTML = cifraFormatada;
+
+                    // Carrega o vídeo do YouTube da cifra
+                    renderizarVideoYoutube(cifra.linkYoutubeCifra);
+                });
+        })
+        .catch(err => {
+            console.error("Erro ao carregar cifra:", err);
+            cabecalho.innerHTML = '<p class="text-danger">Música não encontrada.</p>';
+            document.getElementById('texto-cifra').innerHTML = '';
+        });
 }
 
 
@@ -124,7 +146,7 @@ async function enviarCifraParaAnalise(event) {
     statusText.className = "mt-2 text-info";
 
     try {
-        const resposta = await fetch(`${API}/cifras/musica/${idMusica}`, {
+        const resposta = await fetch(`${API}/cifras/musica/${idMusica}/usuario/${usuarioSalvo.idUsuarioPK}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -152,7 +174,7 @@ let intervaloRolagem = null;
 const velocidadeRolagem = 40; 
 
 function rolagemAutomatica() {
-    const cardCifra = document.querySelector('#texto-cifra');
+    const cardCifra = document.querySelector('#card-cifras');
     const iconeBotao = document.querySelector('#scroll i');
 
     if (intervaloRolagem) {
@@ -182,7 +204,14 @@ function rolagemAutomatica() {
 
 async function enviarAvaliacao(nota) {
     const status = document.getElementById('status-avaliacao');
-    const idCifraPK = new URLSearchParams(window.location.search).get('idCifraPK');
+    const idCifraPK = new URLSearchParams(window.location.search).get('id');
+    const usuarioSalvo = JSON.parse(localStorage.getItem('usuarioLogado'));
+
+    if (!usuarioSalvo) {
+        status.textContent = 'Faça login para avaliar.';
+        status.className = 'mt-2 text-danger';
+        return;
+    }
 
     if (!Number.isInteger(Number(nota)) || Number(nota) < 1 || Number(nota) > 5) {
         status.textContent = 'Escolha uma nota entre 1 e 5 estrelas.';
@@ -196,17 +225,16 @@ async function enviarAvaliacao(nota) {
         return;
     }
 
-    // O backend deve gerar idAvaliacaoPK. O idCifraPK relaciona a nota à cifra avaliada.
     const avaliacao = {
-        notaAvaliacao: Number(nota),
-        idCifraPK: Number(idCifraPK) || idCifraPK
+        notaAvaliacao: Number(nota)
     };
 
     status.textContent = 'Enviando avaliação...';
     status.className = 'mt-2 text-info';
 
     try {
-        const resposta = await fetch(`${API}/avaliacoes`, {
+        // CORRIGIDO: Substituindo {c} e {u} pelas variáveis reais com crases (``)
+        const resposta = await fetch(`${API}/avaliacoes/cifra/${idCifraPK}/usuario/${usuarioSalvo.idUsuarioPK}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(avaliacao)
@@ -224,6 +252,82 @@ async function enviarAvaliacao(nota) {
         status.className = 'mt-2 text-danger';
     }
 }
+
+function carregarComentarios(idCifra) {
+    const containerComentarios = document.getElementById('lista-comentarios');
+    if (!containerComentarios) return;
+
+    fetch(`${API}/comentarios/cifra/${idCifra}`)
+        .then(res => res.json())
+        .then(comentarios => {
+            containerComentarios.innerHTML = '';
+            
+            if (!comentarios || comentarios.length === 0) {
+                containerComentarios.innerHTML = '<p class="text-secondary">Nenhum comentário ainda. Seja o primeiro a comentar!</p>';
+                return;
+            }
+
+            comentarios.forEach(comentario => {
+                containerComentarios.innerHTML += `
+                    <div class="card bg-dark text-white border-secondary mb-2 p-2">
+                        <p class="mb-1">${comentario.conteudoComentario}</p>
+                    </div>
+                `;
+            });
+        })
+        .catch(err => {
+            console.error("Erro ao carregar comentários:", err);
+            containerComentarios.innerHTML = '<p class="text-danger">Erro ao carregar comentários.</p>';
+        });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const idCifra = new URLSearchParams(window.location.search).get('id');
+    if (idCifra) {
+        carregarComentarios(idCifra);
+    }
+
+    const formComentario = document.getElementById('form-comentario');
+    if (formComentario) {
+        formComentario.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const usuarioSalvo = JSON.parse(localStorage.getItem('usuarioLogado'));
+            if (!usuarioSalvo) {
+                alert('Você precisa estar logado para comentar!');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const textarea = formComentario.querySelector('textarea');
+            const conteudo = textarea.value.trim();
+
+            if (!conteudo) return;
+
+            const dadosComentario = {
+                conteudoComentario: conteudo
+            };
+
+            try {
+                const resposta = await fetch(`${API}/comentarios/cifra/${idCifra}/usuario/${usuarioSalvo.idUsuarioPK}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dadosComentario)
+                });
+
+                if (resposta.ok) {
+                    textarea.value = ''; // Limpa o campo
+                    carregarComentarios(idCifra); // Atualiza a lista na hora
+                } else {
+                    alert('Erro ao enviar o comentário.');
+                }
+            } catch (erro) {
+                console.error('Erro de conexão:', erro);
+                alert('Erro de conexão com o servidor Java.');
+            }
+        });
+    }
+});
 
 // ================= MUDAR TOM =================
 
@@ -256,8 +360,7 @@ function alterarTom(semitons) {
     // Transpõe o tom principal que está no cabeçalho
     tomAtual = transporTom(tomAtual, semitons);
 
-    // Atualiza o cabeçalho na tela com o novo tom
-    const titulo = document.getElementById('titulo').textContent;
+
     // (Mantém os dados atuais e atualiza só o tom)
     const badgeTom = document.querySelector('#cabecalho-cifra .badge');
     if (badgeTom) badgeTom.textContent = `Tom: ${tomAtual}`;
@@ -313,60 +416,7 @@ function resetarTom() {
 
 /////////////////////////////////////////////////////////////////////////
 
-/*function carregarCifraMock() {
-    // Dados falsos simulando o que viria do Java
-    const musicaMock = {
-        nomeMusica: "Exemplo de Cifra (Teste)",
-        nomeArtista: "Banda de Teste",
-        tomMusica: "E",
-        versaoCover: "Acústico",
-        linkYoutubeCifra: "https://www.youtube.com/watch?v=kmxHjjhye0g",
-        conteudoCifra: `
-                C               G
-                Testando a rolagem automática linha 1
-                Am              F
-                Testando a rolagem automática linha 2
-                C               G
-                Testando a rolagem automática linha 3
-                Am              F
-                Testando a rolagem automática linha 4
-                C               G
-                Testando a rolagem automática linha 5
-                Am              F
-                Testando a rolagem automática linha 6
-                C               G
-                Testando a rolagem automática linha 7
-                Am              F
-                Testando a rolagem automática linha 8
-                C               G
-                Testando a rolagem automática linha 9
-                Am              F
-                Testando a rolagem automática linha 10
-                C               G
-                Testando a rolagem automática linha 11
-                Am              F
-                Testando a rolagem automática linha 12
-        `
-    };
 
-    // Aplica exatamente a mesma lógica que o fetch real faria:
-    conteudoBrutoOriginal = musicaMock.conteudoCifra;
-    tomOriginal = musicaMock.tomMusica;
-    tomAtual = musicaMock.tomMusica;
-
-    document.getElementById('cabecalho-cifra').innerHTML = `
-        <h1 class="mb-1" id="titulo">${musicaMock.nomeMusica}</h1>
-        <p class="text-secondary fs-5 mb-2">${musicaMock.nomeArtista}</p>
-        <span class="badge bg-secondary me-2" style="color: white">Tom: ${musicaMock.tomMusica}</span>
-        <span class="badge border bg-dark border-light" style="color: white;">Versão: ${musicaMock.versaoCover}</span>
-    `;
-
-    const cifraFormatada = destacarAcordes(conteudoBrutoOriginal);
-    document.getElementById('texto-cifra').innerHTML = cifraFormatada;
-
-    renderizarVideoYoutube(musicaMock.linkYoutubeCifra);
-
-}*/
 
 
 

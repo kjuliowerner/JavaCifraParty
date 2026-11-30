@@ -1,4 +1,3 @@
-const API = 'http://localhost:8080';
 
 document.addEventListener("DOMContentLoaded", () => {
     carregarHeader();

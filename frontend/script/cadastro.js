@@ -1,4 +1,3 @@
-const API = 'http://localhost:8080';
 
 document.addEventListener('DOMContentLoaded', function () {
     const formCadastro = document.querySelector('form'); 
@@ -42,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 nomeUsuario: nome,
                 emailUsuario: email,
                 senhaUsuario: senha,
-                tipoUsuario: 'COMMON'
+                tipoUsuario: 'ROLE_COMUM'
             };
 
             fetch(`${API}/usuarios`, { 

@@ -1,4 +1,4 @@
-const API = 'http://localhost:8080';
+
 
 document.addEventListener("DOMContentLoaded", () => {
     verificarPermissaoAdmin();
@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ================= SEGURANÇA E LOGOUT =================
 
 function verificarPermissaoAdmin() {
-    const dados = localStorage.getItem('usuarioLogado');
+   /* const dados = localStorage.getItem('usuarioLogado');
     if (!dados) {
         window.location.href = 'login.html';
         return;
@@ -21,7 +21,7 @@ function verificarPermissaoAdmin() {
         Swal.fire('Acesso Negado', 'Área restrita para administradores.', 'error').then(() => {
             window.location.href = 'index.html';
         });
-    }
+    }*/
 }
 
 function logoutAdmin() {
@@ -54,7 +54,7 @@ async function carregarCifrasPendentes() {
                     <td>${id}</td>
                     <td>${nomeMusica}</td>
                     <td><span class="badge bg-secondary">${c.tomCifra || 'N/A'}</span></td>
-                    <td>${c.versaoCifra || 'Comunidade'}</td>
+                    <td>${c.versaoCover || 'Comunidade'}</td>
                     <td>
                         <button class="btn btn-info btn-sm text-white" onclick='verTextoCifra(${JSON.stringify(c.conteudoCifra || "")})'>Ver</button>
                         <button class="btn btn-success btn-sm" onclick="aprovarCifra(${id})">Aprovar</button>
@@ -73,16 +73,44 @@ function verTextoCifra(texto) {
     new bootstrap.Modal(document.getElementById('modalVerCifra')).show();
 }
 
-async function aprovarCifra(id) {
-    await fetch(`${API}/cifras/${id}/aprovar`, { method: 'PUT' });
-    Swal.fire({ icon: 'success', title: 'Cifra aprovada!', timer: 1200, showConfirmButton: false });
-    carregarCifrasPendentes();
+async function aprovarCifra(idCifra) {
+    try {
+        const resposta = await fetch(`${API}/cifras/${idCifra}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            // Envia o JSON estruturado conforme o back-end espera
+            body: JSON.stringify({ status: "APROVADO" }) 
+        });
+
+        if (resposta.ok) {
+            alert('Cifra aprovada com sucesso!');
+            carregarCifrasPendentes(); // Atualiza a lista na tela
+        } else {
+            alert('Erro ao aprovar a cifra.');
+        }
+    } catch (erro) {
+        console.error('Erro de conexão:', erro);
+    }
 }
 
-async function rejeitarCifra(id) {
-    await fetch(`${API}/cifras/${id}`, { method: 'DELETE' });
-    Swal.fire({ icon: 'info', title: 'Cifra rejeitada e removida.', timer: 1200, showConfirmButton: false });
-    carregarCifrasPendentes();
+async function rejeitarCifra(idCifra) {
+    try {
+        const resposta = await fetch(`${API}/cifras/${idCifra}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            // Em vez de DELETE, atualiza o status para manter a cifra oculta (HU13)
+            body: JSON.stringify({ status: "REJEITADO" }) 
+        });
+
+        if (resposta.ok) {
+            alert('Cifra rejeitada e ocultada.');
+            carregarCifrasPendentes(); // Atualiza a lista na tela
+        } else {
+            alert('Erro ao rejeitar a cifra.');
+        }
+    } catch (erro) {
+        console.error('Erro de conexão:', erro);
+    }
 }
 
 // ================= ARTISTAS  =================
@@ -117,7 +145,7 @@ async function carregarArtistas() {
                 </tr>
             `;
             if(selectArtistaMusica) {
-                selectArtistaMusica.innerHTML += `<option value="${id}">${a.nomeArtista}</option>`;
+                selectArtistaMusica.innerHTML += `<option value="${id}">${a.nomeArtista.replace(/'/g, "\\'")}</option>`;
             }
         });
     } catch (erro) {
@@ -237,6 +265,7 @@ async function carregarMusicas() {
                     <td>${id}</td>
                     <td>${m.nomeMusica}</td>
                     <td><span class="badge bg-secondary">${m.tomMusica || 'N/A'}</span></td>
+                    <td><button class="btn btn-outline-warning btn-sm me-1" onclick="editarMusica(${id})">Editar</button></td>
                     <td><button class="btn btn-outline-danger btn-sm" onclick="deletarMusica(${id})">Excluir</button></td>
                 </tr>
             `;
@@ -271,31 +300,62 @@ async function cadastrarMusica() {
     const dadosMusica = {
         nomeMusica: nome,
         tomMusica: tom,
-        linkYoutubeCifra: linkYoutube,
-        conteudoCifra: conteudoCifra,
         artistas: artistasSelecionados, // array para a tabela Musica_Artista
         generos: generosSelecionados   // array para a tabela Musica_Genero
     };
 
-    const res = await fetch(`${API}/musicas`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(dadosMusica)
-    });
+    const dadosCifra = {
+        linkYoutubeCifra: linkYoutube,
+        conteudoCifra: conteudoCifra,
+        tomCifra: tom
+    }
 
-    if (res.ok) {
+    try {
+        const respostaMusica = await fetch(`${API}/musicas`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dadosMusica)
+        });
+
+        if (!respostaMusica.ok) {
+            throw new Error('Erro ao salvar a música.');
+        }
+
+        // Converte a resposta para JSON para conseguir extrair o ID gerado pelo banco
+        const musicaCriada = await respostaMusica.json();
+        const idMusica = musicaCriada.idMusicaPK || musicaCriada.id; // Ajuste conforme o nome do campo do ID no seu Java
+
+        // Pega o ID do usuário logado no localStorage (ou usa 1 como fallback se não houver)
+        const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+        const idUsuario = usuarioLogado ? usuarioLogado.idUsuarioPK : 1;
+
+        const respostaCifra = await fetch(`${API}/cifras/musica/${idMusica}/usuario/${idUsuario}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dadosCifra)
+        });
+
+        if (!respostaCifra.ok) {
+            throw new Error('Música salva, mas houve um erro ao salvar a cifra.');
+        }
+
+        // Limpa os campos após o sucesso total
         document.getElementById('nome-musica').value = '';
         document.getElementById('tom-musica').value = '';
-        document.getElementById('link-youtube-musica').value = '';
-        document.getElementById('conteudo-cifra-musica').value = '';
         selectArtistasMusica.selectedIndex = -1;
         selectGenerosMusica.selectedIndex = -1;
+        document.getElementById('link-youtube-musica').value = '';
+        document.getElementById('conteudo-cifra-musica').value = '';
+
         carregarMusicas();
-        Swal.fire({ icon: 'success', title: 'Música salva!', timer: 1200, showConfirmButton: false });
-    } else {
-        Swal.fire('Erro', 'Não foi possível salvar a música.', 'error');
+        Swal.fire({ icon: 'success', title: 'Música e cifra salvas com sucesso!', timer: 1200, showConfirmButton: false });
+
+    } catch (erro) {
+        console.error(erro);
+        Swal.fire('Erro', erro.message || 'Não foi possível completar o cadastro.', 'error');
     }
 }
+
 
 async function deletarMusica(id) {
     await fetch(`${API}/musicas/${id}`, { method: 'DELETE' });
@@ -305,37 +365,29 @@ async function deletarMusica(id) {
 
 // ================= EDITAR ARTISTA =================
 async function editarArtista(idAtual, nomeAtual) {
+    // 1. Busca os dados atuais para não perder gêneros e foto
+    const resGet = await fetch(`${API}/artistas/${idAtual}`);
+    const artistaAtual = await resGet.json();
+
     const { value: novoNome } = await Swal.fire({
         title: 'Editar Artista',
         input: 'text',
         inputValue: nomeAtual,
-        showCancelButton: true,
-        confirmButtonText: 'Salvar',
-        cancelButtonText: 'Cancelar',
-        inputValidator: (value) => {
-            if (!value.trim()) {
-                return 'O nome não pode ficar vazio!';
-            }
-        }
+        showCancelButton: true
     });
 
     if (novoNome) {
-        try {
-            const res = await fetch(`${API}/artistas/${idAtual}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nomeArtista: novoNome })
-            });
-
-            if (res.ok) {
-                carregarArtistas();
-                Swal.fire({ icon: 'success', title: 'Artista atualizado!', timer: 1200, showConfirmButton: false });
-            } else {
-                Swal.fire('Erro', 'Não foi possível atualizar o artista.', 'error');
-            }
-        } catch (erro) {
-            Swal.fire('Erro', 'Falha de conexão com o servidor.', 'error');
-        }
+        // 2. Envia o objeto completo exigido pelo Java
+        await fetch(`${API}/artistas/${idAtual}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nomeArtista: novoNome,
+                generos: artistaAtual.generos || [], // Garante pelo menos o array preenchido
+                fotoArtista: artistaAtual.fotoArtista || null // Preserva a foto
+            })
+        });
+        carregarArtistas();
     }
 }
 
@@ -372,5 +424,118 @@ async function editarGenero(idAtual, nomeAtual) {
         } catch (erro) {
             Swal.fire('Erro', 'Falha de conexão com o servidor.', 'error');
         }
+    }
+}
+
+/////////////////// EDITAR MUSICA ///////////////////////////
+
+async function editarMusica(idMusica) {
+    try {
+        // 1. Busca os dados atuais da música e as listas completas de artistas e gêneros
+        const [resMusica, resArtistas, resGeneros] = await Promise.all([
+            fetch(`${API}/musicas/${idMusica}`),
+            fetch(`${API}/artistas`),
+            fetch(`${API}/generos`)
+        ]);
+
+        if (!resMusica.ok) throw new Error('Erro ao buscar dados da música.');
+        const musica = await resMusica.json();
+        const todosArtistas = await resArtistas.json();
+        const todosGeneros = await resGeneros.json();
+
+        // 2. Cria as opções de artistas em HTML (marcando os que a música já tem)
+        const idsArtistasAtuais = musica.artistas ? musica.artistas.map(a => a.idArtistaPK || a.id) : [];
+        let optionsArtistas = todosArtistas.map(a => {
+            const id = a.idArtistaPK || a.id;
+            const selecionado = idsArtistasAtuais.includes(id) ? 'selected' : '';
+            return `<option value="${id}" ${selecionado}>${a.nomeArtista}</option>`;
+        }).join('');
+
+        // 3. Cria as opções de gêneros em HTML (marcando os que a música já tem)
+        const idsGenerosAtuais = musica.generos ? musica.generos.map(g => g.idGeneroPK || g.id) : [];
+        let optionsGeneros = todosGeneros.map(g => {
+            const id = g.idGeneroPK || g.id;
+            const selecionado = idsGenerosAtuais.includes(id) ? 'selected' : '';
+            return `<option value="${id}" ${selecionado}>${g.nomeGenero}</option>`;
+        }).join('');
+
+        // 4. Abre o SweetAlert com todos os campos editáveis
+        const { value: formValues } = await Swal.fire({
+            title: 'Editar Música Completa',
+            html: `
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold">Nome da Música</label>
+                    <input id="swal-input-nome" class="form-control" value="${musica.nomeMusica || ''}">
+                </div>
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold">Tom</label>
+                    <input id="swal-input-tom" class="form-control" value="${musica.tomMusica || ''}">
+                </div>
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold">Artista(s)</label>
+                    <select id="swal-select-artistas" class="form-select" multiple style="height: 100px;">
+                        ${optionsArtistas}
+                    </select>
+                    <small class="text-muted">Segure CTRL para selecionar mais de um.</small>
+                </div>
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold">Gênero(s)</label>
+                    <select id="swal-select-generos" class="form-select" multiple style="height: 100px;">
+                        ${optionsGeneros}
+                    </select>
+                    <small class="text-muted">Segure CTRL para selecionar mais de um.</small>
+                </div>
+            `,
+            width: '600px',
+            focusConfirm: false,
+            showCancelButton: true,
+            confirmButtonText: 'Salvar Alterações',
+            cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+                const nome = document.getElementById('swal-input-nome').value.trim();
+                if (!nome) {
+                    Swal.showValidationMessage('O nome da música não pode ficar vazio!');
+                    return false;
+                }
+
+                // Pega os artistas selecionados no multiselect do modal
+                const selectArtistas = document.getElementById('swal-select-artistas');
+                const artistasSelecionados = Array.from(selectArtistas.selectedOptions).map(opt => ({
+                    idArtistaPK: Number(opt.value)
+                }));
+
+                // Pega os gêneros selecionados no multiselect do modal
+                const selectGeneros = document.getElementById('swal-select-generos');
+                const generosSelecionados = Array.from(selectGeneros.selectedOptions).map(opt => ({
+                    idGeneroPK: Number(opt.value)
+                }));
+
+                return {
+                    nomeMusica: nome,
+                    tomMusica: document.getElementById('swal-input-tom').value.trim(),
+                    artistas: artistasSelecionados,
+                    generos: generosSelecionados
+                }
+            }
+        });
+
+        // 5. Envia os dados atualizados para o back-end via PUT
+        if (formValues) {
+            const resUpdate = await fetch(`${API}/musicas/${idMusica}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formValues)
+            });
+
+            if (resUpdate.ok) {
+                carregarMusicas();
+                Swal.fire({ icon: 'success', title: 'Música atualizada com sucesso!', timer: 1200, showConfirmButton: false });
+            } else {
+                Swal.fire('Erro', 'Não foi possível atualizar a música.', 'error');
+            }
+        }
+    } catch (erro) {
+        console.error(erro);
+        Swal.fire('Erro', 'Falha ao carregar os dados para edição.', 'error');
     }
 }

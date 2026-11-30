@@ -1,4 +1,3 @@
-const API = 'http://localhost:8080';
 let todasAsMusicas = []; // Guarda a lista completa vinda do Java
 
 
@@ -12,14 +11,21 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('header-container').innerHTML = data;
 
             const campoBusca = document.getElementById('input-busca');
+            
             campoBusca.addEventListener('input', (evento) => {
                 const textoDigitado = evento.target.value.toLowerCase().trim();
                 const listaFiltrada = todasAsMusicas.filter(item => {
-                    const nomeArtista = item.nomeArtista || item.artista?.nomeArtista || '';
+                    const matchMusica = item.nomeMusica?.toLowerCase().includes(textoDigitado);
+                    const matchArtista = item.artistas && item.artistas.some(artista => 
+                        artista.nomeArtista?.toLowerCase().includes(textoDigitado)
+                    );
                     
-                    return item.nomeMusica?.toLowerCase().includes(textoDigitado) ||
-                        nomeArtista.toLowerCase().includes(textoDigitado);
-                        
+                    // Adiciona a verificação no array de gêneros
+                    const matchGenero = item.generos && item.generos.some(genero => 
+                        genero.nomeGenero?.toLowerCase().includes(textoDigitado)
+                    );
+                    
+                    return matchMusica || matchArtista || matchGenero;
                 });
 
                 renderizarNaTela(listaFiltrada);
@@ -52,7 +58,7 @@ function carregarMusicas(url = `${API}/musicas`) {
 
 
 // Função acionada pelos botões de gênero (filtrando no próprio Front-end)
-function filtrarPorGenero(generoBuscado) {
+function filtrarPorGeneros(generoBuscado) {
     if (!generoBuscado || generoBuscado === 'todos') {
         renderizarNaTela(todasAsMusicas);
         return;
@@ -79,11 +85,14 @@ function carregarArtistas() {
             artistas.forEach(artista => {
                 const foto = artista.fotoArtista || 'https://via.placeholder.com/100';
 
-                container.innerHTML += `
-                    <div class="col-6 col-md-3 col-lg-2 mb-4 text-center">
+                const idArtista = artista.idArtistaPK || artista.id;
+            container.innerHTML += `
+                <div class="col-6 col-md-3 col-lg-2 mb-4 text-center">
+                    <a href="artista.html?id=${idArtista}" class="text-decoration-none text-dark">
                         <img src="${foto}" alt="${artista.nomeArtista}" class="rounded-circle mb-2 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
                         <h6 class="text-truncate">${artista.nomeArtista}</h6>
-                    </div>
+                    </a>
+                </div>
                 `;
             });
         })
@@ -117,7 +126,7 @@ function renderizarNaTela(lista) {
                         <p class="card-text text-secondary mb-2">${nomeArtista}</p>
                         <span class="badge bg-secondary align-self-start mb-2">Tom: ${musica.tomMusica || 'N/A'}</span>
                         <span class="badge bg-dark border border-light align-self-start mb-3">${nomeGenero}</span>
-                        <a href="cifra.html?id=${musica.idMusicaPK}" class="btn btn-sm mt-auto text-white" style="background-color: #ff007f;"> // ID PARA TROCAR DO BACK
+                        <a href="cifra.html?id=${musica.idMusicaPK}" class="btn btn-sm mt-auto text-white" style="background-color: #ff007f;">
                             Ver Cifra
                         </a>
                     </div>

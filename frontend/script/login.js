@@ -1,4 +1,3 @@
-const API = 'http://localhost:8080';
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -48,11 +47,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         title: 'Login realizado com sucesso!',
                         text: 'Você será redirecionado.'
                     }).then(() => {
-                        // Verifica se é admin pelo e-mail ou pela role retornada pelo Java
-                        if (email === 'admin@cifraparty.com' || data.tipoUsuario === "ADMIN" && senha === '1234567') {
+                        if (data.tipoUsuario === 'ADMIN' || data.tipoUsuario === 'ROLE_ADMIN') {
                             window.location.href = 'admin.html'; 
                         } else {
-                            window.location.href = 'index.html'; 
+                            window.location.href = 'index.html';
                         }
                     });
                 } else {
