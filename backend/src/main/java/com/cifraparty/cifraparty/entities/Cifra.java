@@ -25,10 +25,10 @@ public class Cifra {
     @Column(name = "versaoCover", nullable = true, length = 100)
     private String versaoCover;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "statusCifra", nullable = false)
     private StatusCifra statusCifra;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "linkYoutubeCifra", nullable = true, length = 300)
     private String linkYoutubeCifra;
 

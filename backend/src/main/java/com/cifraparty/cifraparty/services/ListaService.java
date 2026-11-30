@@ -96,7 +96,7 @@ public class ListaService {
         lista.getCifras().remove(cifra);
 
         return listaRepository.save(lista);
-    }
+    } 
 
     // deletar
     public void deletar(Long id) {

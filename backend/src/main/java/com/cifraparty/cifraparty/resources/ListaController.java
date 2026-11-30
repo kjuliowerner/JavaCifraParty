@@ -50,7 +50,7 @@ public class ListaController {
     }
 
     // criar nova lista
-    @PostMapping("/usuario/{idUsuario}")
+    @PostMapping("/usuario/{idUsuario}/listas")
     public ResponseEntity<Lista> inserir(@PathVariable Long idUsuario, @RequestBody Lista lista) {
         Lista novaLista = listaService.inserir(idUsuario, lista);
         return ResponseEntity.status(HttpStatus.CREATED).body(novaLista);

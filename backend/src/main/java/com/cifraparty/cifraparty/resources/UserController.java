@@ -5,6 +5,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.UsuarioService;
 
+import io.micrometer.core.ipc.http.HttpSender.Response;
+
+import com.cifraparty.cifraparty.dtos.UsuarioRequestDTO;
+import com.cifraparty.cifraparty.dtos.UsuarioResponseDTO;
 import com.cifraparty.cifraparty.entities.Usuario;
 
 import org.springframework.http.HttpStatus;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController 
 @RequestMapping("/usuarios")
@@ -33,32 +38,50 @@ public class UserController {
     // listar todos os usuarios
 
     @GetMapping
-    public ResponseEntity<List<Usuario>> listarTodos() {
+    public ResponseEntity<List<UsuarioResponseDTO>> listarTodos() {
         List<Usuario> usuarios = usuarioService.listarTodosUsuarios();
-        return ResponseEntity.status(HttpStatus.OK).body(usuarios);
+        List<UsuarioResponseDTO> dtos = usuarios.stream()
+                .map(UsuarioResponseDTO::new)
+                .collect(Collectors.toList());
+        return ResponseEntity.status(HttpStatus.OK).body(dtos);
     }
 
     // listar usuario por id
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> listarPorId(@PathVariable Long id) {
+    public ResponseEntity<UsuarioResponseDTO> listarPorId(@PathVariable Long id) {
         Usuario usuario = usuarioService.buscarUsuarioId(id);
-        return ResponseEntity.status(HttpStatus.OK).body(usuario);
+        return ResponseEntity.status(HttpStatus.OK).body(new UsuarioResponseDTO(usuario));
     }
 
     // inserir novo user
     
     @PostMapping
-    public ResponseEntity<Usuario> inserir(@RequestBody Usuario usuario) {
+    public ResponseEntity<UsuarioResponseDTO> inserir(@RequestBody UsuarioRequestDTO dto) {
+        Usuario usuario = new Usuario();
+        usuario.setNomeUsuario(dto.getNomeUsuario());
+        usuario.setEmailUsuario(dto.getEmailUsuario());
+        usuario.setSenhaUsuario(dto.getSenhaUsuario());
+        usuario.setFotoPerfilUsuario(dto.getFotoPerfilUsuario());
+
         Usuario novoUsuario = usuarioService.inserir(usuario);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novoUsuario);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(new UsuarioResponseDTO(novoUsuario));
     }
 
     // atualizar usuario
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> atualizar(@PathVariable Long id, @RequestBody Usuario usuario) {
-        Usuario usuarioAtualizado = usuarioService.atualizar(id, usuario);
-        return ResponseEntity.status(HttpStatus.OK).body(usuarioAtualizado);
+    public ResponseEntity<UsuarioResponseDTO> atualizar(@PathVariable Long id, @RequestBody UsuarioRequestDTO dto) {
+
+        Usuario usuario = new Usuario();
+        usuario.setNomeUsuario(dto.getNomeUsuario());
+        usuario.setEmailUsuario(dto.getEmailUsuario());
+        usuario.setSenhaUsuario(dto.getSenhaUsuario());
+        usuario.setFotoPerfilUsuario(dto.getFotoPerfilUsuario());
+
+        Usuario novoUsuario = usuarioService.atualizar(id, usuario);
+
+        return ResponseEntity.status(HttpStatus.OK).body(new UsuarioResponseDTO(novoUsuario));
     }
     
     // deletar usuario
@@ -68,12 +91,16 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    // método de login user
+    // 6. Método de login do usuário
     @PostMapping("/login")
-    public ResponseEntity<Usuario> fazerLogin(@RequestBody Usuario credentials) {
+    public ResponseEntity<UsuarioResponseDTO> fazerLogin(@RequestBody UsuarioRequestDTO credentials) {
         try {
-            Usuario usuarioAutenticado = usuarioService.validarLoginUsuario(credentials);
-            return ResponseEntity.status(HttpStatus.OK).body(usuarioAutenticado);
+            Usuario credsEntidade = new Usuario();
+            credsEntidade.setEmailUsuario(credentials.getEmailUsuario());
+            credsEntidade.setSenhaUsuario(credentials.getSenhaUsuario());
+
+            Usuario usuarioAutenticado = usuarioService.validarLoginUsuario(credsEntidade);
+            return ResponseEntity.status(HttpStatus.OK).body(new UsuarioResponseDTO(usuarioAutenticado));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null);
         }

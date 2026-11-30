@@ -11,10 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.CifraService;
 
-import io.micrometer.core.ipc.http.HttpSender.Response;
-
 import com.cifraparty.cifraparty.entities.Cifra;
-import com.cifraparty.cifraparty.enums.StatusCifra;
 
 import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;

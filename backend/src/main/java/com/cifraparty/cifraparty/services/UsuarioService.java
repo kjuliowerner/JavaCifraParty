@@ -53,7 +53,7 @@ public class UsuarioService {
             throw new RuntimeException("Um usuário já está cadastrado com esse e-mail!");
         });
 
-        usuario.setTipoUsuario(TipoUsuario.COMMON);
+        usuario.setTipoUsuario(TipoUsuario.ROLE_COMUM);
 
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
         usuario.setSenhaUsuario(encoder.encode(usuario.getSenhaUsuario()));

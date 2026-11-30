@@ -2,6 +2,6 @@ package com.cifraparty.cifraparty.enums;
 
 public enum TipoUsuario {
 
-    ADMIN,
-    COMMON;
+    ROLE_ADMIN,
+    ROLE_COMUM;
 }
