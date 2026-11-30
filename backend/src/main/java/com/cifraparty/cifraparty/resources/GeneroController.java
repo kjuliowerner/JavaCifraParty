@@ -4,7 +4,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.GeneroService;
-
+import com.cifraparty.cifraparty.dtos.GeneroRequestDTO;
+import com.cifraparty.cifraparty.dtos.GeneroResponseDTO;
 import com.cifraparty.cifraparty.entities.Genero;
 
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController 
 @RequestMapping("/generos")
@@ -32,30 +34,39 @@ public class GeneroController {
 
     // listar todos os generos
     @GetMapping
-    public ResponseEntity<List<Genero>> listarTodos() {
+    public ResponseEntity<List<GeneroResponseDTO>> listarTodos() {
         List<Genero> generos = generoService.listarTodos();
-        return ResponseEntity.status(HttpStatus.OK).body(generos);
+        List<GeneroResponseDTO> dtos = generos.stream()
+                    .map(GeneroResponseDTO::new)
+                    .collect(Collectors.toList());
+        return ResponseEntity.status(HttpStatus.OK).body(dtos);
     }
     
     // listar genero por id
     @GetMapping("/{id}")
-    public ResponseEntity<Genero> listarPorId(@PathVariable Long id) {
+    public ResponseEntity<GeneroResponseDTO> listarPorId(@PathVariable Long id) {
         Genero genero = generoService.listarPorId(id);
-        return ResponseEntity.status(HttpStatus.OK).body(genero);
+        return ResponseEntity.status(HttpStatus.OK).body(new GeneroResponseDTO(genero));
     }
 
     // inserir genero
     @PostMapping
-    public ResponseEntity<Genero> inserir(@RequestBody Genero genero) {
+    public ResponseEntity<GeneroResponseDTO> inserir(@RequestBody GeneroRequestDTO dto) {
+        Genero genero = new Genero();
+        genero.setNomeGenero(dto.getNomeGenero());
+
         Genero novoGenero = generoService.inserir(genero);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novoGenero);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new GeneroResponseDTO(novoGenero));
     }
 
     // atualizar genero
     @PutMapping("/{id}")
-    public ResponseEntity<Genero> atualizar(@PathVariable Long id, @RequestBody Genero genero) {        
+    public ResponseEntity<GeneroResponseDTO> atualizar(@PathVariable Long id, @RequestBody GeneroRequestDTO dto) {        
+        Genero genero = new Genero();
+        genero.setNomeGenero(dto.getNomeGenero());
+
         Genero generoAtualizado = generoService.atualizar(id, genero);
-        return ResponseEntity.status(HttpStatus.OK).body(generoAtualizado);
+        return ResponseEntity.status(HttpStatus.OK).body(new GeneroResponseDTO(generoAtualizado));
     }
 
     // deletar genero
