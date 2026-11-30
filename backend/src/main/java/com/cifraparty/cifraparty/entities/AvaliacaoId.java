@@ -1,6 +1,10 @@
 package com.cifraparty.cifraparty.entities;
 
-public class AvaliacaoId {
+import java.io.Serializable;
+
+public class AvaliacaoId implements Serializable {
+    
+    private static final long serialVersionUID = 1L;
 
     private Long usuario;
     private Long cifra;

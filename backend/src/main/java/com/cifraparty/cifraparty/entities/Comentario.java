@@ -11,6 +11,7 @@ public class Comentario {
     @Column(name = "idComentarioPK")
     private Long idComentarioPK;
 
+    @Lob
     @Column(name = "conteudoComentario", nullable = false, columnDefinition = "LONGTEXT")
     private String conteudoComentario;
 

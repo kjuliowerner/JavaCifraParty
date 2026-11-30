@@ -23,8 +23,8 @@ public class Musica {
     @ManyToMany
     @JoinTable(
         name = "musica_artista",
-        joinColumns = @JoinColumn(name = "idMusicaPK"),
-        inverseJoinColumns = @JoinColumn(name = "idArtistaPK")
+        joinColumns = @JoinColumn(name = "Musica_idMusicaPK"),
+        inverseJoinColumns = @JoinColumn(name = "Artista_idArtistaPK")
     )
     private List<Artista> artistas = new ArrayList<>();
 
@@ -34,8 +34,8 @@ public class Musica {
     @ManyToMany
     @JoinTable(
     name = "musica_genero",
-    joinColumns = @JoinColumn(name = "idMusicaPK"),
-    inverseJoinColumns = @JoinColumn(name = "idGeneroPK")
+    joinColumns = @JoinColumn(name = "Musica_idMusicaPK"),
+    inverseJoinColumns = @JoinColumn(name = "Genero_idGeneroPK")
     )
     private List<Genero> generos = new ArrayList<>();
 

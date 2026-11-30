@@ -4,24 +4,26 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.MusicaService;
-
+import com.cifraparty.cifraparty.dtos.MusicaResponseDTO;
 import com.cifraparty.cifraparty.entities.Musica;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
-
-
 @RestController 
 @RequestMapping("/musicas")
+@CrossOrigin(origins = "*") // Libera o acesso para o front da Mônica
 public class MusicaController {
 
     private final MusicaService musicaService;
@@ -32,9 +34,12 @@ public class MusicaController {
 
     // método GET todos
     @GetMapping
-    public ResponseEntity<List<Musica>> listarTodos() {
+    public ResponseEntity<List<MusicaResponseDTO>> listarTodos() {
         List<Musica> musicas = musicaService.listarTodos();
-        return ResponseEntity.status(HttpStatus.OK).body(musicas);
+        List<MusicaResponseDTO> dtos = musicas.stream()
+                .map(MusicaResponseDTO::new)
+                .collect(Collectors.toList());
+        return ResponseEntity.status(HttpStatus.OK).body(dtos);
     }
 
     // método GET por id

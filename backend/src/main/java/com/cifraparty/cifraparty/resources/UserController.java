@@ -9,6 +9,7 @@ import com.cifraparty.cifraparty.entities.Usuario;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ import java.util.*;
 
 @RestController 
 @RequestMapping("/usuarios")
+@CrossOrigin(origins = "*") // Libera o acesso para o front da Mônica
 public class UserController {
 
     private final UsuarioService usuarioService;

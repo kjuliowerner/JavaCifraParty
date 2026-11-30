@@ -2,6 +2,7 @@ package com.cifraparty.cifraparty.resources;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.CifraService;
+
+import io.micrometer.core.ipc.http.HttpSender.Response;
 
 import com.cifraparty.cifraparty.entities.Cifra;
 import com.cifraparty.cifraparty.enums.StatusCifra;
@@ -18,10 +21,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 
-
-
 @RestController
 @RequestMapping("/cifras")
+@CrossOrigin(origins = "*") // Libera o acesso para o front da Mônica
 public class CifraController {
 
     private final CifraService cifraService;
@@ -45,7 +47,7 @@ public class CifraController {
     // Corrigido para receber o idMusica via URL
     @PostMapping("/musica/{idMusica}/usuario/{idUsuario}")
     public ResponseEntity<Cifra> inserir(@PathVariable Long idMusica, @PathVariable Long idUsuario, @RequestBody Cifra cifra) {
-        Cifra novaCifra = cifraService.enviarCifraParaAnalise(idUsuario, idMusica, cifra);      
+        Cifra novaCifra = cifraService.enviarCifraParaAnalise(idUsuario, idMusica, cifra);
         return ResponseEntity.status(HttpStatus.CREATED).body(novaCifra);
     }
 
@@ -55,11 +57,18 @@ public class CifraController {
         return ResponseEntity.status(HttpStatus.OK).body(cifraAtualizada);
     }
 
-    // Novo endpoint adicionado para o Admin alterar o status da cifra (ex: APROVADO, REJEITADO)
-    @PutMapping("/{id}/status")
-    public ResponseEntity<Cifra> aprovarCifra(@PathVariable Long id, @RequestBody StatusCifra novoStatus) {
-        Cifra cifraAtualizada = cifraService.updateStatus(id, novoStatus);
-        return ResponseEntity.status(HttpStatus.OK).body(cifraAtualizada);
+    // Novo endpoint adicionado para o Admin aprovar a cifra
+    @PutMapping("/{id}/statusaprovar")
+    public ResponseEntity<Cifra> aprovarCifra(@PathVariable Long id) {
+        Cifra cifraAprovada = cifraService.aprovarCifra(id);
+        return ResponseEntity.status(HttpStatus.OK).body(cifraAprovada);
+    }
+
+    // novo endpoint para o admin rejeitar a cifra
+    @PutMapping("/{id}/statusreprovar")
+    public ResponseEntity<Cifra> reprovarCifra(@PathVariable Long id) {
+        Cifra cifraReprovada = cifraService.reprovarCifra(id);
+        return ResponseEntity.status(HttpStatus.OK).body(cifraReprovada);
     }
 
     @DeleteMapping("/{id}")

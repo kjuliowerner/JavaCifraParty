@@ -18,14 +18,14 @@ public class Lista {
     private String nomeLista;
 
     @ManyToOne 
-    @JoinColumn(name = "idUsuarioPK", nullable = false)
+    @JoinColumn(name = "Usuario_idUsuarioPK", nullable = false)
     private Usuario usuario;
 
     @ManyToMany
     @JoinTable(
         name = "lista_cifra",
-        joinColumns = @JoinColumn(name = "idListaPK"),
-        inverseJoinColumns = @JoinColumn(name = "idCifraPK")
+        joinColumns = @JoinColumn(name = "Lista_idListaPK"),
+        inverseJoinColumns = @JoinColumn(name = "Cifra_idCifraPK")
     )
     private List<Cifra> cifras = new ArrayList<>();
 

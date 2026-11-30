@@ -28,15 +28,19 @@ public class Cifra {
     @Column(name = "statusCifra", nullable = false)
     private StatusCifra statusCifra;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "linkYoutubeCifra", nullable = true, length = 300)
     private String linkYoutubeCifra;
 
+    @ManyToMany(mappedBy = "cifras")
+    private List<Lista> listas;
+
     @ManyToOne
-    @JoinColumn(name = "musica", nullable = false)
+    @JoinColumn(name = "Musica_idMusicaPK", nullable = false)
     private Musica musica;
 
     @ManyToOne
-    @JoinColumn(name = "usuario_idUsuarioPK", nullable = false)
+    @JoinColumn(name = "Usuario_idUsuarioPK", nullable = false)
     private Usuario usuario;
 
     @OneToMany(mappedBy = "cifra", cascade = CascadeType.ALL, orphanRemoval = true)

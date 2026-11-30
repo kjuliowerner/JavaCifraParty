@@ -132,13 +132,19 @@ public class CifraService {
         return cifraRepository.save(cifraExistente);
     }
 
-    // método exclusivo para o admin alterar o status da cifra
-    public Cifra updateStatus(Long id, StatusCifra novoStatusCifra){
+    // método para aprovar cifra
+    public Cifra aprovarCifra(Long id){
         Cifra cifra = listarPorId(id);
-        if (novoStatusCifra == null){
-            throw new RuntimeException("O novo status deve ser informado!");
-        }
-        cifra.setStatusCifra(novoStatusCifra);
+
+        cifra.setStatusCifra(StatusCifra.APROVADO);
+        return cifraRepository.save(cifra);
+    }
+
+    // método para rejeitar cifra
+    public Cifra reprovarCifra(Long id){
+        Cifra cifra = listarPorId(id);
+
+        cifra.setStatusCifra(StatusCifra.REJEITADO);
         return cifraRepository.save(cifra);
     }
 

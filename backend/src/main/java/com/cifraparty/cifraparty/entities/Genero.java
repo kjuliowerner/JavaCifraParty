@@ -1,5 +1,7 @@
 package com.cifraparty.cifraparty.entities;
 
+import java.util.List;
+
 import jakarta.persistence.*;
 
 @Entity 
@@ -13,6 +15,20 @@ public class Genero {
 
     @Column(name = "nomeGenero", nullable = false, length = 100)
     private String nomeGenero;
+
+    @ManyToMany(mappedBy = "generos")
+    private List<Musica> musicas;
+
+    @ManyToMany(mappedBy = "generos")
+    private List<Artista> artistas;
+
+    public List<Musica> getMusicas() {
+        return musicas;
+    }
+
+    public void setMusicas(List<Musica> musicas) {
+        this.musicas = musicas;
+    }
 
     public Long getIdGeneroPK() {
         return idGeneroPK;

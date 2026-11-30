@@ -23,10 +23,13 @@ public class Artista {
     @ManyToMany 
     @JoinTable(
         name = "artista_genero",
-        joinColumns = @JoinColumn(name = "idArtistaPK"),
-        inverseJoinColumns = @JoinColumn(name = "idGeneroPK")
+        joinColumns = @JoinColumn(name = "Artista_idArtistaPK"),
+        inverseJoinColumns = @JoinColumn(name = "Genero_idGeneroPK")
     )
     private List<Genero> generos = new ArrayList<>();
+
+    @ManyToMany(mappedBy = "artistas")
+    private List<Musica> musicas;
 
     public List<Genero> getGeneros() {
         return generos;

@@ -1,5 +1,7 @@
 package com.cifraparty.cifraparty.entities;
 
+import java.util.List;
+
 import com.cifraparty.cifraparty.enums.TipoUsuario;
 
 import jakarta.persistence.*;
@@ -28,6 +30,50 @@ public class Usuario {
 
     @Column(name = "fotoPerfilUsuario", length = 300)
     private String fotoPerfilUsuario;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Cifra> cifras;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Comentario> comentarios;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Lista> listas;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Avaliacao> avaliacoes;
+
+    public List<Cifra> getCifras() {
+        return cifras;
+    }
+
+    public void setCifras(List<Cifra> cifras) {
+        this.cifras = cifras;
+    }
+
+    public List<Comentario> getComentarios() {
+        return comentarios;
+    }
+
+    public void setComentarios(List<Comentario> comentarios) {
+        this.comentarios = comentarios;
+    }
+
+    public List<Lista> getListas() {
+        return listas;
+    }
+
+    public void setListas(List<Lista> listas) {
+        this.listas = listas;
+    }
+
+    public List<Avaliacao> getAvaliacoes() {
+        return avaliacoes;
+    }
+
+    public void setAvaliacoes(List<Avaliacao> avaliacoes) {
+        this.avaliacoes = avaliacoes;
+    }
 
     public Long getIdUsuarioPK() {
         return idUsuarioPK;
