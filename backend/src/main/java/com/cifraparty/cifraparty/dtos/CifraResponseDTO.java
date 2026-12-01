@@ -5,6 +5,7 @@ import com.cifraparty.cifraparty.enums.StatusCifra;
 
 public class CifraResponseDTO {
 
+    private Long idCifra;
     private String conteudoCifra;
     private String tomCifra;
     private String versaoCover;
@@ -69,5 +70,11 @@ public class CifraResponseDTO {
         this.musica = musica;
     }
 
-    
+    public Long getIdCifra() {
+        return idCifra;
+    }
+
+    public void setIdCifra(Long idCifra) {
+        this.idCifra = idCifra;
+    }    
 }
