@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 public class MusicaResponseDTO {
 
-    private Long idMusicaPK;
+    private Long idMusica;
     private String nomeMusica;
     private String tomMusica;
     private List<ArtistaResponseDTO> artistasMusica;
@@ -17,7 +17,7 @@ public class MusicaResponseDTO {
     }
 
     public MusicaResponseDTO(Musica musica) {
-        this.idMusicaPK = musica.getIdMusicaPK();
+        this.idMusica = musica.getIdMusicaPK();
         this.nomeMusica = musica.getNomeMusica();
         this.tomMusica = musica.getTomMusica();
 
@@ -34,12 +34,12 @@ public class MusicaResponseDTO {
         }
     }
 
-    public Long getIdMusicaPK() {
-        return idMusicaPK;
+    public Long getIdMusica() {
+        return idMusica;
     }
 
-    public void setIdMusicaPK(Long idMusicaPK) {
-        this.idMusicaPK = idMusicaPK;
+    public void setIdMusica(Long idMusica) {
+        this.idMusica = idMusica;
     }
 
     public String getNomeMusica() {

@@ -7,8 +7,6 @@ import com.cifraparty.cifraparty.services.ArtistaService;
 import com.cifraparty.cifraparty.services.GeneroService;
 import com.cifraparty.cifraparty.services.MusicaService;
 
-import io.micrometer.core.ipc.http.HttpSender.Response;
-
 import com.cifraparty.cifraparty.dtos.MusicaRequestDTO;
 import com.cifraparty.cifraparty.dtos.MusicaResponseDTO;
 import com.cifraparty.cifraparty.entities.Artista;
@@ -75,7 +73,7 @@ public class MusicaController {
             musica.setGeneros(generos);
         }
 
-        if (dto.getIdArtistas() != null && !dto.getIdGeneros().isEmpty()){
+        if (dto.getIdArtistas() != null && !dto.getIdArtistas().isEmpty()){
             List<Artista> artistas = dto.getIdArtistas().stream()
                     .map(id -> artistaService.listarPorId(id))
                     .collect(Collectors.toList());
@@ -93,14 +91,14 @@ public class MusicaController {
         musica.setNomeMusica(dto.getNomeMusica());
         musica.setTomMusica(dto.getTomMusica());
         
-        if (dto.getIdGeneros() == null && !dto.getIdGeneros().isEmpty()){
+        if (dto.getIdGeneros() != null && !dto.getIdGeneros().isEmpty()){
             List<Genero> generos = dto.getIdGeneros().stream()
                     .map(idG -> generoService.listarPorId(idG))
                     .collect(Collectors.toList());
             musica.setGeneros(generos);
         }
 
-        if (dto.getIdArtistas() == null && !dto.getIdArtistas().isEmpty()){
+        if (dto.getIdArtistas() != null && !dto.getIdArtistas().isEmpty()){
             List<Artista> artistas = dto.getIdArtistas().stream()
                     .map(idA -> artistaService.listarPorId(idA))
                     .collect(Collectors.toList());
