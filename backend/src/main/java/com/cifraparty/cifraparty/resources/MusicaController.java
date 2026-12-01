@@ -3,6 +3,7 @@ package com.cifraparty.cifraparty.resources;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cifraparty.cifraparty.services.ArtistaService;
 import com.cifraparty.cifraparty.services.GeneroService;
 import com.cifraparty.cifraparty.services.MusicaService;
 
@@ -10,6 +11,7 @@ import io.micrometer.core.ipc.http.HttpSender.Response;
 
 import com.cifraparty.cifraparty.dtos.MusicaRequestDTO;
 import com.cifraparty.cifraparty.dtos.MusicaResponseDTO;
+import com.cifraparty.cifraparty.entities.Artista;
 import com.cifraparty.cifraparty.entities.Genero;
 import com.cifraparty.cifraparty.entities.Musica;
 
@@ -34,10 +36,12 @@ public class MusicaController {
 
     private final MusicaService musicaService;
     private final GeneroService generoService;
+    private final ArtistaService artistaService;
 
-    public MusicaController(MusicaService musicaService, GeneroService generoService){
+    public MusicaController(MusicaService musicaService, GeneroService generoService, ArtistaService artistaService){
         this.musicaService = musicaService;
         this.generoService = generoService;
+        this.artistaService = artistaService;
     }
 
     // método GET todos
@@ -71,15 +75,40 @@ public class MusicaController {
             musica.setGeneros(generos);
         }
 
+        if (dto.getIdArtistas() != null && !dto.getIdGeneros().isEmpty()){
+            List<Artista> artistas = dto.getIdArtistas().stream()
+                    .map(id -> artistaService.listarPorId(id))
+                    .collect(Collectors.toList());
+            musica.setArtistas(artistas);
+        }
+
         Musica musicaSalva = musicaService.inserir(musica);
         return ResponseEntity.status(HttpStatus.CREATED).body(new MusicaResponseDTO(musicaSalva));
     }
     
     // método PUT
     @PutMapping("/{id}")
-    public ResponseEntity<Musica> atualizar(@PathVariable Long id, @RequestBody Musica musica) {
-        Musica musicaAtualizada = musicaService.atualizar(id, musica);
-        return ResponseEntity.status(HttpStatus.OK).body(musicaAtualizada);
+    public ResponseEntity<MusicaResponseDTO> atualizar(@PathVariable Long id, @RequestBody MusicaRequestDTO dto) {
+        Musica musica = new Musica();
+        musica.setNomeMusica(dto.getNomeMusica());
+        musica.setTomMusica(dto.getTomMusica());
+        
+        if (dto.getIdGeneros() == null && !dto.getIdGeneros().isEmpty()){
+            List<Genero> generos = dto.getIdGeneros().stream()
+                    .map(idG -> generoService.listarPorId(idG))
+                    .collect(Collectors.toList());
+            musica.setGeneros(generos);
+        }
+
+        if (dto.getIdArtistas() == null && !dto.getIdArtistas().isEmpty()){
+            List<Artista> artistas = dto.getIdArtistas().stream()
+                    .map(idA -> artistaService.listarPorId(idA))
+                    .collect(Collectors.toList());
+            musica.setArtistas(artistas);
+        }
+
+        Musica musicaSalva = musicaService.atualizar(id, musica);
+        return ResponseEntity.status(HttpStatus.OK).body(new MusicaResponseDTO(musicaSalva));
     }
 
     // método DELETE
