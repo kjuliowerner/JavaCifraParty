@@ -5,8 +5,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.entities.Lista;
 import com.cifraparty.cifraparty.services.ListaService;
+import com.cifraparty.cifraparty.dtos.ListaRequestDTO;
+import com.cifraparty.cifraparty.dtos.ListaResponseDTO;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,59 +32,71 @@ public class ListaController {
         this.listaService = listaService;
     }
 
-    // listar todas as listas
+    // Listar todas as listas
     @GetMapping
-    public ResponseEntity<List<Lista>> listarTodas() {
-        List<Lista> listas = listaService.listarTodos();
+    public ResponseEntity<List<ListaResponseDTO>> listarTodas() {
+        List<ListaResponseDTO> listas = listaService.listarTodos()
+                .stream()
+                .map(ListaResponseDTO::new)
+                .collect(Collectors.toList());
         return ResponseEntity.status(HttpStatus.OK).body(listas);
     }
 
-    // listar lista por id
+    // Listar lista por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Lista> listarPorId(@PathVariable Long id) {
+    public ResponseEntity<ListaResponseDTO> listarPorId(@PathVariable Long id) {
         Lista lista = listaService.listarPorId(id);
-        return ResponseEntity.status(HttpStatus.OK).body(lista);
+        return ResponseEntity.status(HttpStatus.OK).body(new ListaResponseDTO(lista));
     }
 
+    // Listar listas por ID do usuário
     @GetMapping("/usuario/{idUsuario}")
-    public ResponseEntity<List<Lista>> listarPorUsuario(@PathVariable Long idUsuario) {
-        List<Lista> listas = listaService.listarPorUsuario(idUsuario);
+    public ResponseEntity<List<ListaResponseDTO>> listarPorUsuario(@PathVariable Long idUsuario) {
+        List<ListaResponseDTO> listas = listaService.listarPorUsuario(idUsuario)
+                .stream()
+                .map(ListaResponseDTO::new)
+                .collect(Collectors.toList());
         return ResponseEntity.status(HttpStatus.OK).body(listas);
     }
 
-    // criar nova lista
-    @PostMapping("/usuario/{idUsuario}/listas")
-    public ResponseEntity<Lista> inserir(@PathVariable Long idUsuario, @RequestBody Lista lista) {
+    // Criar nova lista
+    @PostMapping("/usuario/{idUsuario}")
+    public ResponseEntity<ListaResponseDTO> inserir(@PathVariable Long idUsuario, @RequestBody ListaRequestDTO dto) {
+        Lista lista = new Lista();
+        lista.setNomeLista(dto.getNomeLista());
+
         Lista novaLista = listaService.inserir(idUsuario, lista);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novaLista);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ListaResponseDTO(novaLista));
     }
 
-    // atualizar lista
+    // Atualizar lista
     @PutMapping("/{id}")
-    public ResponseEntity<Lista> atualizar(@PathVariable Long id, @RequestBody Lista lista) {
+    public ResponseEntity<ListaResponseDTO> atualizar(@PathVariable Long id, @RequestBody ListaRequestDTO dto) {
+        Lista lista = new Lista();
+        lista.setNomeLista(dto.getNomeLista());
+
         Lista listaAtualizada = listaService.atualizar(id, lista);
-        return ResponseEntity.status(HttpStatus.OK).body(listaAtualizada);
+        return ResponseEntity.status(HttpStatus.OK).body(new ListaResponseDTO(listaAtualizada));
     }
 
-    // adicionar cifra na lista (ManyToMany)
+    // Adicionar cifra na lista (ManyToMany)
     @PostMapping("/{idLista}/cifras/{idCifra}")
-    public ResponseEntity<Lista> adicionarCifra(@PathVariable Long idLista, @PathVariable Long idCifra) {
+    public ResponseEntity<ListaResponseDTO> adicionarCifra(@PathVariable Long idLista, @PathVariable Long idCifra) {
         Lista listaAtualizada = listaService.adicionarCifra(idLista, idCifra);
-        return ResponseEntity.status(HttpStatus.OK).body(listaAtualizada);
+        return ResponseEntity.status(HttpStatus.OK).body(new ListaResponseDTO(listaAtualizada));
     }
 
-    // remover cifra da lista (ManyToMany)
+    // Remover cifra da lista (ManyToMany)
     @DeleteMapping("/{idLista}/cifras/{idCifra}")
-    public ResponseEntity<Lista> removerCifra(@PathVariable Long idLista, @PathVariable Long idCifra) {
+    public ResponseEntity<ListaResponseDTO> removerCifra(@PathVariable Long idLista, @PathVariable Long idCifra) {
         Lista listaAtualizada = listaService.removerCifra(idLista, idCifra);
-        return ResponseEntity.status(HttpStatus.OK).body(listaAtualizada);
+        return ResponseEntity.status(HttpStatus.OK).body(new ListaResponseDTO(listaAtualizada));
     }
 
-    // deletar lista
+    // Deletar lista
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         listaService.deletar(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
-    
 }

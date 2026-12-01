@@ -5,8 +5,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.entities.Avaliacao;
 import com.cifraparty.cifraparty.services.AvaliacaoService;
+import com.cifraparty.cifraparty.dtos.AvaliacaoRequestDTO;
+import com.cifraparty.cifraparty.dtos.AvaliacaoResponseDTO;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,28 +33,45 @@ public class AvaliacaoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Avaliacao>> listarTodos() {
-        List<Avaliacao> avaliacoes = avaliacaoService.listarTodos();
+    public ResponseEntity<List<AvaliacaoResponseDTO>> listarTodos() {
+        List<AvaliacaoResponseDTO> avaliacoes = avaliacaoService.listarTodos()
+                .stream()
+                .map(AvaliacaoResponseDTO::new)
+                .collect(Collectors.toList());
         return ResponseEntity.status(HttpStatus.OK).body(avaliacoes);
     }
 
-    // buscar avaliacao por cifra e usuario (chave composta)
+    // Buscar avaliacao por cifra e usuario (chave composta)
     @GetMapping("/cifra/{idCifra}/usuario/{idUsuario}")
-    public ResponseEntity<Avaliacao> listarPorId(@PathVariable Long idCifra, @PathVariable Long idUsuario) {
+    public ResponseEntity<AvaliacaoResponseDTO> listarPorId(@PathVariable Long idCifra, @PathVariable Long idUsuario) {
         Avaliacao avaliacao = avaliacaoService.listarPorId(idUsuario, idCifra);
-        return ResponseEntity.status(HttpStatus.OK).body(avaliacao);
+        return ResponseEntity.status(HttpStatus.OK).body(new AvaliacaoResponseDTO(avaliacao));
     }
 
     @PostMapping("/cifra/{idCifra}/usuario/{idUsuario}")
-    public ResponseEntity<Avaliacao> inserir(@PathVariable Long idCifra, @PathVariable Long idUsuario, @RequestBody Avaliacao avaliacao) {
+    public ResponseEntity<AvaliacaoResponseDTO> inserir(
+            @PathVariable Long idCifra, 
+            @PathVariable Long idUsuario, 
+            @RequestBody AvaliacaoRequestDTO dto) {
+        
+        Avaliacao avaliacao = new Avaliacao();
+        avaliacao.setNotaAvaliacao(dto.getNotaAvaliacao());
+
         Avaliacao novaAvaliacao = avaliacaoService.inserir(idUsuario, idCifra, avaliacao);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novaAvaliacao);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AvaliacaoResponseDTO(novaAvaliacao));
     }
 
     @PutMapping("/cifra/{idCifra}/usuario/{idUsuario}")
-    public ResponseEntity<Avaliacao> atualizar(@PathVariable Long idCifra, @PathVariable Long idUsuario, @RequestBody Avaliacao avaliacao) {
+    public ResponseEntity<AvaliacaoResponseDTO> atualizar(
+            @PathVariable Long idCifra, 
+            @PathVariable Long idUsuario, 
+            @RequestBody AvaliacaoRequestDTO dto) {
+        
+        Avaliacao avaliacao = new Avaliacao();
+        avaliacao.setNotaAvaliacao(dto.getNotaAvaliacao());
+
         Avaliacao avaliacaoAtualizada = avaliacaoService.atualizar(idUsuario, idCifra, avaliacao);
-        return ResponseEntity.status(HttpStatus.OK).body(avaliacaoAtualizada);
+        return ResponseEntity.status(HttpStatus.OK).body(new AvaliacaoResponseDTO(avaliacaoAtualizada));
     }
 
     @DeleteMapping("/cifra/{idCifra}/usuario/{idUsuario}")

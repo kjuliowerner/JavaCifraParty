@@ -4,7 +4,7 @@ import com.cifraparty.cifraparty.entities.Usuario;
 
 public class UsuarioResponseDTO {
 
-    private Long idUsuarioPK;
+    private Long idUsuario;
     private String nomeUsuario;
     private String emailUsuario;
     private String fotoPerfilUsuario;
@@ -13,18 +13,18 @@ public class UsuarioResponseDTO {
     }
 
     public UsuarioResponseDTO(Usuario usuario) {
-        this.idUsuarioPK = usuario.getIdUsuarioPK();
+        this.idUsuario = usuario.getIdUsuarioPK();
         this.nomeUsuario = usuario.getNomeUsuario();
         this.emailUsuario = usuario.getEmailUsuario();
         this.fotoPerfilUsuario = usuario.getFotoPerfilUsuario();
     }
 
-    public Long getIdUsuarioPK() {
-        return idUsuarioPK;
+    public Long getIdUsuario() {
+        return idUsuario;
     }
 
-    public void setIdUsuarioPK(Long idUsuarioPK) {
-        this.idUsuarioPK = idUsuarioPK;
+    public void setIdUsuario(Long idUsuario) {
+        this.idUsuario = idUsuario;
     }
 
     public String getNomeUsuario() {
