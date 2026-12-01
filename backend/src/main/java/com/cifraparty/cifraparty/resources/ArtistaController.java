@@ -81,12 +81,13 @@ public class ArtistaController {
 
         if (dto.getIdGeneros() != null && !dto.getIdGeneros().isEmpty()){
             List<Genero> generos = dto.getIdGeneros().stream()
-                    .map(id -> generoService.listarPorId(id))
+                    .map(idG -> generoService.listarPorId(idG))
                     .collect(Collectors.toList());
             artistaAtualizado.setGeneros(generos);
         }
 
-        return ResponseEntity.status(HttpStatus.OK).body(new ArtistaResponseDTO(artistaAtualizado));
+        Artista artistaSalvo = artistaService.atualizar(id, artistaAtualizado);
+        return ResponseEntity.status(HttpStatus.OK).body(new ArtistaResponseDTO(artistaSalvo));
     }
 
     // metodo DELETE
