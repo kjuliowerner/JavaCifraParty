@@ -47,14 +47,14 @@ public class CifraController {
     }
 
     @PostMapping
-    public ResponseEntity<CifraResponseDTO> inserir(@RequestBody CifraRequestDTO dto) {
+    public ResponseEntity<CifraResponseDTO> inserir(@PathVariable Long idMusica, @PathVariable Long idUsuario, @RequestBody CifraRequestDTO dto) {
         
         Cifra cifra = new Cifra();
         cifra.setConteudoCifra(dto.getConteudoCifra());
         cifra.setTomCifra(dto.getTomCifra());
         cifra.setVersaoCover(dto.getVersaoCover());
 
-        Cifra novaCifra = cifraService.enviarCifraParaAnalise(dto.getIdUsuario(), dto.getIdMusica(), cifra);
+        Cifra novaCifra = cifraService.enviarCifraParaAnalise(idUsuario, idMusica, cifra);
         return ResponseEntity.status(HttpStatus.CREATED).body(new CifraResponseDTO(novaCifra));
     }
 

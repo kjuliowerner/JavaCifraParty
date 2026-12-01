@@ -34,7 +34,6 @@ public class UserController {
     }
 
     // listar todos os usuarios
-
     @GetMapping
     public ResponseEntity<List<UsuarioResponseDTO>> listarTodos() {
         List<Usuario> usuarios = usuarioService.listarTodosUsuarios();
@@ -45,7 +44,6 @@ public class UserController {
     }
 
     // listar usuario por id
-
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioResponseDTO> listarPorId(@PathVariable Long id) {
         Usuario usuario = usuarioService.buscarUsuarioId(id);
@@ -53,7 +51,6 @@ public class UserController {
     }
 
     // inserir novo user
-    
     @PostMapping
     public ResponseEntity<UsuarioResponseDTO> inserir(@RequestBody UsuarioRequestDTO dto) {
         Usuario usuario = new Usuario();
