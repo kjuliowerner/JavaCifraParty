@@ -74,10 +74,17 @@ public class ArtistaController {
 
     // metodo PUT
     @PutMapping("/{id}")
-    public ResponseEntity<ArtistaResponseDTO> atualizar(@PathVariable Long id, @RequestBody ArtistaResponseDTO dto) {
+    public ResponseEntity<ArtistaResponseDTO> atualizar(@PathVariable Long id, @RequestBody ArtistaRequestDTO dto) {
         Artista artistaAtualizado = new Artista();
         artistaAtualizado.setNomeArtista(dto.getNomeArtista());
         artistaAtualizado.setFotoArtista(dto.getFotoArtista());
+
+        if (dto.getIdGeneros() != null && !dto.getIdGeneros().isEmpty()){
+            List<Genero> generos = dto.getIdGeneros().stream()
+                    .map(id -> generoService.listarPorId(id))
+                    .collect(Collectors.toList());
+            artistaAtualizado.setGeneros(generos);
+        }
 
         return ResponseEntity.status(HttpStatus.OK).body(new ArtistaResponseDTO(artistaAtualizado));
     }
