@@ -3,8 +3,14 @@ package com.cifraparty.cifraparty.resources;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cifraparty.cifraparty.services.GeneroService;
 import com.cifraparty.cifraparty.services.MusicaService;
+
+import io.micrometer.core.ipc.http.HttpSender.Response;
+
+import com.cifraparty.cifraparty.dtos.MusicaRequestDTO;
 import com.cifraparty.cifraparty.dtos.MusicaResponseDTO;
+import com.cifraparty.cifraparty.entities.Genero;
 import com.cifraparty.cifraparty.entities.Musica;
 
 import org.springframework.http.HttpStatus;
@@ -27,9 +33,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class MusicaController {
 
     private final MusicaService musicaService;
+    private final GeneroService generoService;
 
-    public MusicaController(MusicaService musicaService){
+    public MusicaController(MusicaService musicaService, GeneroService generoService){
         this.musicaService = musicaService;
+        this.generoService = generoService;
     }
 
     // método GET todos
@@ -44,16 +52,27 @@ public class MusicaController {
 
     // método GET por id
     @GetMapping("/{id}")
-    public ResponseEntity<Musica> listarPorId(@PathVariable Long id) {
+    public ResponseEntity<MusicaResponseDTO> listarPorId(@PathVariable Long id) {
         Musica musica = musicaService.listarPorId(id);
-        return ResponseEntity.status(HttpStatus.OK).body(musica);
+        return ResponseEntity.status(HttpStatus.OK).body(new MusicaResponseDTO(musica));
     }
 
     // método POST
     @PostMapping
-    public ResponseEntity<Musica> inserir(@RequestBody Musica musica) {
-        Musica novaMusica = musicaService.inserir(musica);
-        return ResponseEntity.status(HttpStatus.CREATED).body(novaMusica);
+    public ResponseEntity<MusicaResponseDTO> inserir(@RequestBody MusicaRequestDTO dto) {
+        Musica musica = new Musica();
+        musica.setNomeMusica(dto.getNomeMusica());
+        musica.setTomMusica(dto.getTomMusica());
+        
+        if (dto.getIdGeneros() != null && !dto.getIdGeneros().isEmpty()){
+            List<Genero> generos = dto.getIdGeneros().stream()
+                    .map(id -> generoService.listarPorId(id))
+                    .collect(Collectors.toList());
+            musica.setGeneros(generos);
+        }
+
+        Musica musicaSalva = musicaService.inserir(musica);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new MusicaResponseDTO(musicaSalva));
     }
     
     // método PUT

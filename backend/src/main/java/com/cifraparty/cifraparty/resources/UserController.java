@@ -5,8 +5,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.UsuarioService;
 
-import io.micrometer.core.ipc.http.HttpSender.Response;
-
 import com.cifraparty.cifraparty.dtos.UsuarioRequestDTO;
 import com.cifraparty.cifraparty.dtos.UsuarioResponseDTO;
 import com.cifraparty.cifraparty.entities.Usuario;
