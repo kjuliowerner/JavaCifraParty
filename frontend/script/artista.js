@@ -60,7 +60,7 @@ async function carregarMusicasDoArtista(idArtista) {
        
         const musicasArtista = todasMusicas.filter(m => {
             if (!m.artistas) return false;
-            return m.artistas.some(a => (a.idArtistaPK == idArtista || a.id == idArtista));
+            return m.artistas.some(a => (a.idArtista == idArtista || a.id == idArtista));
         });
 
         tbody.innerHTML = '';
@@ -74,7 +74,7 @@ async function carregarMusicasDoArtista(idArtista) {
         musicasArtista.sort((a, b) => a.nomeMusica.localeCompare(b.nomeMusica));
 
         musicasArtista.forEach(m => {
-            const idMusica = m.idMusicaPK || m.id;
+            const idMusica = m.idMusica || m.id;
             tbody.innerHTML += `
                 <tr>
                     <td class="fw-semibold">${m.nomeMusica}</td>

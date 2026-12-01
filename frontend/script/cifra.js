@@ -2,6 +2,7 @@
 let conteudoBrutoOriginal = '';
 let tomOriginal = "";
 let tomAtual = "";
+let cifraAtualId = null;
 const escala = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -59,8 +60,13 @@ function carregarCifra(idMusica) {
                         return;
                     }
 
+
                     // Pega a primeira cifra da lista (versão principal)
                     const cifra = cifras[0];
+
+                    cifraAtualId = cifra.idCifra || cifra.id
+                    carregarComentarios(cifraAtualId); // carregando comentarios no carregarCifra!
+
                     const nomeArtista = (musica.artistas && musica.artistas.length > 0) ? musica.artistas[0].nomeArtista : 'Artista desconhecido';
 
                     // Preenche o cabeçalho usando os campos corretos da Música e da Cifra
@@ -146,7 +152,7 @@ async function enviarCifraParaAnalise(event) {
     statusText.className = "mt-2 text-info";
 
     try {
-        const resposta = await fetch(`${API}/cifras/musica/${idMusica}/usuario/${usuarioSalvo.idUsuarioPK}`, {
+        const resposta = await fetch(`${API}/cifras/musica/${idMusica}/usuario/${usuarioSalvo.idUsuario}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -204,7 +210,6 @@ function rolagemAutomatica() {
 
 async function enviarAvaliacao(nota) {
     const status = document.getElementById('status-avaliacao');
-    const idCifraPK = new URLSearchParams(window.location.search).get('id');
     const usuarioSalvo = JSON.parse(localStorage.getItem('usuarioLogado'));
 
     if (!usuarioSalvo) {
@@ -218,8 +223,8 @@ async function enviarAvaliacao(nota) {
         status.className = 'mt-2 text-danger';
         return;
     }
-
-    if (!idCifraPK) {
+    // alterado cifraAtualId! 
+    if (!cifraAtualId) {
         status.textContent = 'Não foi possível identificar esta cifra.';
         status.className = 'mt-2 text-danger';
         return;
@@ -233,8 +238,7 @@ async function enviarAvaliacao(nota) {
     status.className = 'mt-2 text-info';
 
     try {
-        // CORRIGIDO: Substituindo {c} e {u} pelas variáveis reais com crases (``)
-        const resposta = await fetch(`${API}/avaliacoes/cifra/${idCifraPK}/usuario/${usuarioSalvo.idUsuarioPK}`, {
+        const resposta = await fetch(`${API}/avaliacoes/cifra/${cifraAtualId}/usuario/${usuarioSalvo.idUsuario}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(avaliacao)
@@ -282,11 +286,7 @@ function carregarComentarios(idCifra) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const idCifra = new URLSearchParams(window.location.search).get('id');
-    if (idCifra) {
-        carregarComentarios(idCifra);
-    }
-
+    // removido carregarComentarios aq!
     const formComentario = document.getElementById('form-comentario');
     if (formComentario) {
         formComentario.addEventListener('submit', async (e) => {
@@ -309,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
 
             try {
-                const resposta = await fetch(`${API}/comentarios/cifra/${idCifra}/usuario/${usuarioSalvo.idUsuarioPK}`, {
+                const resposta = await fetch(`${API}/comentarios/cifra/${cifraAtualId}/usuario/${usuarioSalvo.idUsuario}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(dadosComentario)
@@ -317,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (resposta.ok) {
                     textarea.value = ''; // Limpa o campo
-                    carregarComentarios(idCifra); // Atualiza a lista na hora
+                    carregarComentarios(cifraAtualId);
                 } else {
                     alert('Erro ao enviar o comentário.');
                 }

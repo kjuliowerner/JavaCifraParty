@@ -2,8 +2,8 @@ const inputAvatar = document.getElementById("urlFoto"); // input de texto da URL
 const avatarPreview = document.getElementById("avatarPreview");
 const formulario = document.getElementById('perfilForm');
 
-// Variável para guardar a senha atual caso o usuário não queira alterá-la
-let senhaAtualDoUsuario = "";
+const usuarioSalvoNoLogin = JSON.parse(localStorage.getItem('usuarioLogado')) || {};
+let senhaAtualDoUsuario = usuarioSalvoNoLogin.senhaUsuario || "";
 
 // Se você tiver um input de texto para a URL da foto, atualiza o preview quando o usuário digitar ou colar o link
 if (inputAvatar) {
@@ -33,12 +33,15 @@ formulario.addEventListener('submit', (event) => {
 
     const nomeAtualizado = document.getElementById('nome').value;
     const emailAtualizado = document.getElementById('email').value;
-    const inputSenha = document.getElementById('senha').value;
+    const campoSenha = document.getElementById('senha');
     const urlFotoAtualizada = inputAvatar ? inputAvatar.value.trim() : "";
     
-    // Se o campo de senha estiver preenchido, usa a nova; se estiver vazio, mantém a senha atual que veio do banco
-    const senhaFinal = (inputSenha && inputSenha.value.trim() !== "") ? inputSenha.value.trim() : senhaAtualDoUsuario;
 
+    const valorSenhaDigitada = campoSenha ? campoSenha.value.trim() : "";
+    // Se o campo de senha estiver preenchido, usa a nova; se estiver vazio, mantém a senha atual que veio do banco
+    const senhaFinal = valorSenhaDigitada !== "" ? valorSenhaDigitada : senhaAtualDoUsuario;
+    
+    
     // Monta o objeto JSON puro (compatível com o back-end que espera texto/string)
     const dadosAtualizados = {
         nomeUsuario: nomeAtualizado,
@@ -48,10 +51,10 @@ formulario.addEventListener('submit', (event) => {
     };
 
     const usuarioSalvo = JSON.parse(localStorage.getItem('usuarioLogado'));
-    const idUsuario = usuarioSalvo ? usuarioSalvo.idUsuarioPK : null; 
+    const idUsuario = usuarioSalvo ? usuarioSalvo.idUsuario : null; 
 
     fetch(`${API}/usuarios/${idUsuario}`, {
-        method: 'PUT', 
+        method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
         },
@@ -64,9 +67,9 @@ formulario.addEventListener('submit', (event) => {
             // Trava os campos novamente após salvar
             document.getElementById('nome').disabled = true;
             document.getElementById('email').disabled = true;
-            if(inputSenha) {
-                inputSenha.value = ""; // Limpa o campo de senha por segurança
-                inputSenha.disabled = true;
+            if(campoSenha) {
+                campoSenha.value = ""; // Limpa o campo de senha por segurança
+                campoSenha.disabled = true;
             }
         } else {
             Swal.fire('Erro', 'Não foi possível salvar as alterações.', 'error');
@@ -80,14 +83,14 @@ formulario.addEventListener('submit', (event) => {
 
 // Assim que a página carregar, busca os dados no back-end
 window.addEventListener('DOMContentLoaded', () => {
-    /*const dadosSalvos = localStorage.getItem('usuarioLogado');
+    const dadosSalvos = localStorage.getItem('usuarioLogado');
     if (!dadosSalvos) {
         window.location.href = 'login.html';
         return;
-    }*/
+    }
 
     const usuario = JSON.parse(dadosSalvos);
-    const idUsuario = usuario.idUsuarioPK || usuario.id;
+    const idUsuario = usuario.idUsuario || usuario.id;
 
     fetch(`${API}/usuarios/${idUsuario}`, {
         method: 'GET',
@@ -106,8 +109,7 @@ window.addEventListener('DOMContentLoaded', () => {
             inputUrlFoto.value = dadosUsuario.fotoPerfilUsuario || '';
         }
         
-        // Guarda a senha que veio do banco para não dar erro de campo obrigatório no Java
-        senhaAtualDoUsuario = dadosUsuario.senhaUsuario || '';
+        
 
         const oNomeUsuario = document.getElementById('nomeUsuario');
         if (oNomeUsuario) oNomeUsuario.textContent = dadosUsuario.nomeUsuario;

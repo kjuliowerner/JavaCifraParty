@@ -1,1 +1,1 @@
-const API = 'http://localhost:8080';
+const API = "https://javacifraparty-production.up.railway.app";

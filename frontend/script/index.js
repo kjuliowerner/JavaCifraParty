@@ -30,7 +30,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 renderizarNaTela(listaFiltrada);
             });
-            campoBusca.closest('form').addEventListener('submit', evento => evento.preventDefault());
+            const formBusca = campoBusca.closest('form');
+                if (formBusca) {
+                    formBusca.addEventListener('submit', evento => evento.preventDefault())
+                }
 
             
         });
@@ -126,7 +129,7 @@ function renderizarNaTela(lista) {
                         <p class="card-text text-secondary mb-2">${nomeArtista}</p>
                         <span class="badge bg-secondary align-self-start mb-2">Tom: ${musica.tomMusica || 'N/A'}</span>
                         <span class="badge bg-dark border border-light align-self-start mb-3">${nomeGenero}</span>
-                        <a href="cifra.html?id=${musica.idMusicaPK}" class="btn btn-sm mt-auto text-white" style="background-color: #ff007f;">
+                        <a href="cifra.html?id=${musica.idMusica}" class="btn btn-sm mt-auto text-white" style="background-color: #ff007f;">
                             Ver Cifra
                         </a>
                     </div>
