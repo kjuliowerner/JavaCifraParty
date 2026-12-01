@@ -1,5 +1,3 @@
-
-
 document.addEventListener('DOMContentLoaded', function () {
     const formLogin = document.querySelector('form');
     const emailInput = document.getElementById('email');
@@ -39,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const data = await response.json();
                     
                     // Salva os dados do usuário no navegador
-                   
+                    
                     localStorage.setItem('usuarioLogado', JSON.stringify(data));
 
                     Swal.fire({

@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 nomeUsuario: nome,
                 emailUsuario: email,
                 senhaUsuario: senha,
-                tipoUsuario: 'ROLE_COMUM'
+               // tipoUsuario: 'ROLE_COMUM'
             };
 
             fetch(`${API}/usuarios`, { 
@@ -62,11 +62,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         window.location.href = 'login.html';
                     });
                 } else {
-                    const erroTexto = await response.text();
+                    const erro = await response.json().catch(() => ({})) 
                     Swal.fire({
                         icon: 'error',
                         title: 'Não foi possível cadastrar',
-                        text: erroTexto || 'Este e-mail já está em uso ou os dados são inválidos.'
+                        text: erro.mensagem || 'Este e-mail já está em uso ou os dados são inválidos.'
                     });
                 }
             })

@@ -34,7 +34,7 @@ function carregarHeader() {
 // ================= GERENCIAR LISTAS =================
 
 async function carregarListasUsuario() {
-    const idUsuario = usuarioLogado.idUsuarioPK || usuarioLogado.id;
+    const idUsuario = usuarioLogado.idUsuario || usuarioLogado.id;
     const container = document.getElementById('container-listas');
     container.innerHTML = '<span class="text-secondary small">Carregando...</span>';
 
@@ -49,7 +49,7 @@ async function carregarListasUsuario() {
         }
 
         listas.forEach(lista => {
-            const idLista = lista.idListaPK || lista.id;
+            const idLista = lista.idLista || lista.id;
             const ativo = idLista === listaSelecionadaId ? 'active' : '';
             const qtdMusicas = lista.cifras ? lista.cifras.length : 0;
             
@@ -75,7 +75,7 @@ async function criarLista() {
         return Swal.fire('Atenção', 'Digite um nome para a lista!', 'warning');
     }
 
-    const idUsuario = usuarioLogado.idUsuarioPK || usuarioLogado.id;
+    const idUsuario = usuarioLogado.idUsuario || usuarioLogado.id;
 
     try {
         // CORRIGIDO: Uso correto de crases (``) para interpolação da variável na URL
@@ -132,7 +132,7 @@ async function carregarCatalogoMusicas() {
 
         select.innerHTML = '<option value="">Escolha uma música para adicionar...</option>';
         musicas.forEach(m => {
-            const idMusica = m.idMusicaPK || m.id;
+            const idMusica = m.idMusica || m.id;
             // Guardamos o ID da música no value, mas podemos buscar a cifra principal depois
             select.innerHTML += `<option value="${idMusica}">${m.nomeMusica} (${m.tomMusica || 'N/A'})</option>`;
         });
@@ -166,10 +166,10 @@ async function carregarMusicasDaLista(idLista) {
         }
 
         lista.cifras.forEach(c => {
-            const idCifra = c.idCifraPK || c.id;
+            const idCifra = c.idCifra || c.id;
             const nomeMusica = c.musica ? c.musica.nomeMusica : (c.nomeMusica || 'Música');
             const tom = c.tomCifra || (c.musica ? c.musica.tomMusica : 'N/A');
-            const idMusicaParaTocar = c.musica ? (c.musica.idMusicaPK || c.musica.id) : idCifra;
+            const idMusicaParaTocar = c.musica ? (c.musica.idMusica || c.musica.id) : idCifra;
 
             tbody.innerHTML += `
                 <tr>
@@ -195,13 +195,19 @@ async function adicionarMusicaNaLista() {
     }
 
     try {
-        // Busca os detalhes da música para descobrir o ID da cifra correspondente
-        const resMusica = await fetch(`${API}/musicas/${idMusica}`);
-        const musica = await resMusica.json();
+        const resCifras = await fetch(`${API}/musicas/${idMusica}/cifras`);
+        
+        if (!resCifras.ok) {
+            throw new Error('Erro ao buscar cifras.');
+        }
 
-        // Pega a primeira cifra associada a essa música (ou ajusta conforme sua regra)
-        const cifraCorrespondente = musica.cifras && musica.cifras.length > 0 ? musica.cifras[0] : null;
-        const idCifra = cifraCorrespondente ? (cifraCorrespondente.idCifraPK || cifraCorrespondente.id) : idMusica; 
+        const cifras = await resCifras.json();
+
+        if (!cifras || cifras.length === 0) {
+            return Swal.fire('Aviso', 'Esta música ainda não tem cifra aprovada.', 'warning');
+        }
+
+        const idCifra = cifras[0].idCifra || cifras[0].id;
 
         // Rota correta alinhada com o contrato: /listas/{id}/cifras/{idCifra}[cite: 3]
         const res = await fetch(`${API}/listas/${listaSelecionadaId}/cifras/${idCifra}`, {

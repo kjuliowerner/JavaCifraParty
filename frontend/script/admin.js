@@ -1,5 +1,3 @@
-
-
 document.addEventListener("DOMContentLoaded", () => {
     verificarPermissaoAdmin();
     carregarCifrasPendentes();
@@ -11,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ================= SEGURANÇA E LOGOUT =================
 
 function verificarPermissaoAdmin() {
-   /* const dados = localStorage.getItem('usuarioLogado');
+    const dados = localStorage.getItem('usuarioLogado');
     if (!dados) {
         window.location.href = 'login.html';
         return;
@@ -21,7 +19,7 @@ function verificarPermissaoAdmin() {
         Swal.fire('Acesso Negado', 'Área restrita para administradores.', 'error').then(() => {
             window.location.href = 'index.html';
         });
-    }*/
+    }
 }
 
 function logoutAdmin() {
@@ -46,7 +44,7 @@ async function carregarCifrasPendentes() {
         }
 
         pendentes.forEach(c => {
-            const id = c.idCifraPK || c.id;
+            const id = c.idCifra || c.id;
             const nomeMusica = c.musica ? c.musica.nomeMusica : (c.nomeMusica || `Música #${c.idMusica || ''}`);
             
             tbody.innerHTML += `
@@ -75,11 +73,10 @@ function verTextoCifra(texto) {
 
 async function aprovarCifra(idCifra) {
     try {
-        const resposta = await fetch(`${API}/cifras/${idCifra}/status`, {
+        const resposta = await fetch(`${API}/cifras/${idCifra}/statusaprovar`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            // Envia o JSON estruturado conforme o back-end espera
-            body: JSON.stringify({ status: "APROVADO" }) 
+            headers: { 'Content-Type': 'application/json' }
+            // removido o body!
         });
 
         if (resposta.ok) {
@@ -95,11 +92,10 @@ async function aprovarCifra(idCifra) {
 
 async function rejeitarCifra(idCifra) {
     try {
-        const resposta = await fetch(`${API}/cifras/${idCifra}/status`, {
+        const resposta = await fetch(`${API}/cifras/${idCifra}/statusreprovar`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            // Em vez de DELETE, atualiza o status para manter a cifra oculta (HU13)
-            body: JSON.stringify({ status: "REJEITADO" }) 
+            // removido o body!
         });
 
         if (resposta.ok) {
@@ -126,7 +122,7 @@ async function carregarArtistas() {
         if(selectArtistaMusica) selectArtistaMusica.innerHTML = '';
 
         artistas.forEach(a => {
-            const id = a.idArtistaPK || a.id;
+            const id = a.idArtista || a.id;
             
             // Junta os nomes dos gêneros do artista separados por vírgula
             const nomesGeneros = a.generos && a.generos.length > 0 
@@ -157,17 +153,17 @@ async function cadastrarArtista() {
     const input = document.getElementById('nome-artista');
     const selectGeneros = document.getElementById('select-genero-artista');
     const nome = input.value.trim();
+    const foto = document.getElementById('foto-artista').value.trim();
 
     if (!nome) return Swal.fire('Atenção', 'Digite o nome do artista.', 'warning');
 
     
-    const generosSelecionados = Array.from(selectGeneros.selectedOptions).map(opt => ({
-        idGeneroPK: Number(opt.value)
-    }));
+    const generosSelecionados = Array.from(selectGeneros.selectedOptions).map(opt => (Number(opt.value)));
 
     const dadosArtista = {
         nomeArtista: nome,
-        generos: generosSelecionados
+        fotoArtista: foto || null,
+        idGeneros: generosSelecionados
     };
 
     const res = await fetch(`${API}/artistas`, {
@@ -179,6 +175,7 @@ async function cadastrarArtista() {
     if (res.ok) {
         input.value = '';
         selectGeneros.selectedIndex = -1;
+        foto.value = '';
         carregarArtistas();
         Swal.fire({ icon: 'success', title: 'Artista cadastrado!', timer: 1200, showConfirmButton: false });
     } else {
@@ -207,7 +204,7 @@ async function carregarGeneros() {
         if(selectArtista) selectArtista.innerHTML = '<option value="" disabled>Selecione o(s) gênero(s)...</option>';
 
         generos.forEach(g => {
-            const id = g.idGeneroPK || g.id;
+            const id = g.idGenero || g.id;
             tbody.innerHTML += `
                 <tr>
                     <td>${id}</td>
@@ -259,7 +256,7 @@ async function carregarMusicas() {
         tbody.innerHTML = '';
 
         musicas.forEach(m => {
-            const id = m.idMusicaPK || m.id;
+            const id = m.idMusica || m.id;
             tbody.innerHTML += `
                 <tr>
                     <td>${id}</td>
@@ -288,20 +285,16 @@ async function cadastrarMusica() {
     }
 
     // Pega múltiplos artistas selecionados
-    const artistasSelecionados = Array.from(selectArtistasMusica.selectedOptions).map(opt => ({
-        idArtistaPK: Number(opt.value)
-    }));
+    const artistasSelecionados = Array.from(selectArtistasMusica.selectedOptions).map(opt => ( Number(opt.value)));
 
     // Pega múltiplos gêneros selecionados
-    const generosSelecionados = Array.from(selectGenerosMusica.selectedOptions).map(opt => ({
-        idGeneroPK: Number(opt.value)
-    }));
+    const generosSelecionados = Array.from(selectGenerosMusica.selectedOptions).map(opt => (Number(opt.value)));
 
     const dadosMusica = {
         nomeMusica: nome,
         tomMusica: tom,
-        artistas: artistasSelecionados, // array para a tabela Musica_Artista
-        generos: generosSelecionados   // array para a tabela Musica_Genero
+        idArtistas: artistasSelecionados, // array para a tabela Musica_Artista
+        idGeneros: generosSelecionados  // array para a tabela Musica_Genero
     };
 
     const dadosCifra = {
@@ -323,11 +316,11 @@ async function cadastrarMusica() {
 
         // Converte a resposta para JSON para conseguir extrair o ID gerado pelo banco
         const musicaCriada = await respostaMusica.json();
-        const idMusica = musicaCriada.idMusicaPK || musicaCriada.id; // Ajuste conforme o nome do campo do ID no seu Java
+        const idMusica = musicaCriada.idMusica || musicaCriada.id; // Ajuste conforme o nome do campo do ID no seu Java
 
         // Pega o ID do usuário logado no localStorage (ou usa 1 como fallback se não houver)
         const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
-        const idUsuario = usuarioLogado ? usuarioLogado.idUsuarioPK : 1;
+        const idUsuario = usuarioLogado ? usuarioLogado.idUsuario : 1;
 
         const respostaCifra = await fetch(`${API}/cifras/musica/${idMusica}/usuario/${idUsuario}`, {
             method: 'POST',
@@ -337,6 +330,26 @@ async function cadastrarMusica() {
 
         if (!respostaCifra.ok) {
             throw new Error('Música salva, mas houve um erro ao salvar a cifra.');
+        }
+
+        console.log(musicaCriada);
+
+        const cifraCriada = await respostaCifra.json();
+        const idCifra = cifraCriada.idCifra || cifraCriada.id;
+
+        const respostaAprovar = await fetch(`${API}/cifras/${idCifra}/statusaprovar`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' }
+        });
+
+        if (respostaAprovar.ok) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Cifra aprovada!',
+                    text: 'Agora ela já está visível para todos os usuários.',
+                    timer: 1500,
+                    showConfirmButton: false
+            });
         }
 
         // Limpa os campos após o sucesso total
@@ -377,13 +390,12 @@ async function editarArtista(idAtual, nomeAtual) {
     });
 
     if (novoNome) {
-        // 2. Envia o objeto completo exigido pelo Java
         await fetch(`${API}/artistas/${idAtual}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 nomeArtista: novoNome,
-                generos: artistaAtual.generos || [], // Garante pelo menos o array preenchido
+                idGeneros: (artistaAtual.generos || []).map(g => g.idGenero), // Garante pelo menos o array preenchido
                 fotoArtista: artistaAtual.fotoArtista || null // Preserva a foto
             })
         });
@@ -444,17 +456,17 @@ async function editarMusica(idMusica) {
         const todosGeneros = await resGeneros.json();
 
         // 2. Cria as opções de artistas em HTML (marcando os que a música já tem)
-        const idsArtistasAtuais = musica.artistas ? musica.artistas.map(a => a.idArtistaPK || a.id) : [];
+        const idsArtistasAtuais = musica.artistas ? musica.artistas.map(a => a.idArtista || a.id) : [];
         let optionsArtistas = todosArtistas.map(a => {
-            const id = a.idArtistaPK || a.id;
+            const id = a.idArtista || a.id;
             const selecionado = idsArtistasAtuais.includes(id) ? 'selected' : '';
             return `<option value="${id}" ${selecionado}>${a.nomeArtista}</option>`;
         }).join('');
 
         // 3. Cria as opções de gêneros em HTML (marcando os que a música já tem)
-        const idsGenerosAtuais = musica.generos ? musica.generos.map(g => g.idGeneroPK || g.id) : [];
+        const idsGenerosAtuais = musica.generos ? musica.generos.map(g => g.idGenero || g.id) : [];
         let optionsGeneros = todosGeneros.map(g => {
-            const id = g.idGeneroPK || g.id;
+            const id = g.idGenero || g.id;
             const selecionado = idsGenerosAtuais.includes(id) ? 'selected' : '';
             return `<option value="${id}" ${selecionado}>${g.nomeGenero}</option>`;
         }).join('');
@@ -501,13 +513,13 @@ async function editarMusica(idMusica) {
                 // Pega os artistas selecionados no multiselect do modal
                 const selectArtistas = document.getElementById('swal-select-artistas');
                 const artistasSelecionados = Array.from(selectArtistas.selectedOptions).map(opt => ({
-                    idArtistaPK: Number(opt.value)
+                    idArtista: Number(opt.value)
                 }));
 
                 // Pega os gêneros selecionados no multiselect do modal
                 const selectGeneros = document.getElementById('swal-select-generos');
                 const generosSelecionados = Array.from(selectGeneros.selectedOptions).map(opt => ({
-                    idGeneroPK: Number(opt.value)
+                    idGenero: Number(opt.value)
                 }));
 
                 return {
