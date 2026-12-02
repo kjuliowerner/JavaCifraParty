@@ -195,7 +195,7 @@ async function adicionarMusicaNaLista() {
     }
 
     try {
-        const resCifras = await fetch(`${API}/listas/musicas`);
+        const resCifras = await fetch(`${API}/listas/musicas/${idMusica}/cifras`);
         
         if (!resCifras.ok) {
             throw new Error('Erro ao buscar cifras.');

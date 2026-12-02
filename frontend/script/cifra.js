@@ -3,7 +3,9 @@ let conteudoBrutoOriginal = '';
 let tomOriginal = "";
 let tomAtual = "";
 let cifraAtualId = null;
+
 const escala = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+let semitonsAcumulados = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
     carregarHeader();
@@ -52,7 +54,7 @@ function carregarCifra(idMusica) {
         // @ts-ignore
         .then(musica => {
             // Em seguida, busca as cifras/versões associadas a esta música
-            return fetch(`${API}/musicas/${idMusica}/cifras`)
+            return fetch(`${API}/musicas/${idMusica}/cifras`) // AQUI
                 .then(res => res.json())
                 .then(cifras => {
                     if (!cifras || cifras.length === 0) {
@@ -60,14 +62,13 @@ function carregarCifra(idMusica) {
                         return;
                     }
 
-
                     // Pega a primeira cifra da lista (versão principal)
                     const cifra = cifras[0];
 
                     cifraAtualId = cifra.idCifra || cifra.id
                     carregarComentarios(cifraAtualId); // carregando comentarios no carregarCifra!
 
-                    const nomeArtista = (musica.artistas && musica.artistas.length > 0) ? musica.artistas[0].nomeArtista : 'Artista desconhecido';
+                    const nomeArtista = (musica.artistasMusica && musica.artistasMusica.length > 0) ? musica.artistasMusica[0].nomeArtista : 'Artista desconhecido';
 
                     // Preenche o cabeçalho usando os campos corretos da Música e da Cifra
                     cabecalho.innerHTML = `
@@ -309,7 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
 
             try {
-                const resposta = await fetch(`${API}/comentarios/cifra/${cifraAtualId}/usuario/${usuarioSalvo.idUsuario}`, {
+                const resposta = await fetch(`${API}/comentarios/cifras/${cifraAtualId}/usuarios/${usuarioSalvo.idUsuario}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(dadosComentario)
@@ -333,18 +334,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-function destacarAcordes(texto) {
-    // Regex para identificar notas musicais isoladas por espaço ou quebra de linha
-    const regexAcordes = /\b([A-G](#|b)?(m|maj|min|dim|aug|sus)?[0-9]*(\/[A-G](#|b)?)?)\b/g;
-    return texto.replace(regexAcordes, (match) => {
-        // Ignora palavras isoladas de uma letra só que não costumam ser acordes puros sozinhos no meio do texto, 
-        // exceto C, D, E, F, G, A, B se vierem acompanhados ou forem claramente acordes.
-        return `<span class="acorde">${match}</span>`;})
-}
-
-
 function transporTom(nota, semitons) {
-    let index = escala.indexOf(nota.toUpperCase());
+    let notaNormalizada = nota.toUpperCase();
+    
+    // Converte bemóis comuns para sustenidos equivalentes para facilitar a contagem na escala
+    const bemoisParaSustenidos = { 'DB': 'C#', 'EB': 'D#', 'GB': 'F#', 'AB': 'G#', 'BB': 'A#' };
+    if (bemoisParaSustenidos[notaNormalizada]) {
+        notaNormalizada = bemoisParaSustenidos[notaNormalizada];
+    }
+
+    let index = escala.indexOf(notaNormalizada);
     if (index === -1) return nota; // Se não achar, retorna a nota original
 
     let novoIndex = (index + semitons) % escala.length;
@@ -356,41 +355,83 @@ function transporTom(nota, semitons) {
 function alterarTom(semitons) {
     if (!conteudoBrutoOriginal) return;
 
+    // Se chamar a função com 0 (ou resetar), zera o acumulador, senão acumula
+    if (semitons === 0) {
+        semitonsAcumulados = 0;
+    } else {
+        semitonsAcumulados += semitons;
+    }
 
-    // Transpõe o tom principal que está no cabeçalho
-    tomAtual = transporTom(tomAtual, semitons);
+    // Transpõe o tom principal acumulado no cabeçalho
+    tomAtual = transporTom(tomOriginal, semitonsAcumulados);
 
-
-    // (Mantém os dados atuais e atualiza só o tom)
     const badgeTom = document.querySelector('#cabecalho-cifra .badge');
     if (badgeTom) badgeTom.textContent = `Tom: ${tomAtual}`;
 
-    // Regex para achar acordes no texto bruto
-    const regexAcordes = /\b([A-G](#|b)?(m|maj|min|dim|aug|sus)?[0-9]*(\/[A-G](#|b)?)?)\b/g;
+    // Processa linha por linha para garantir que transpomos apenas linhas de acordes
+    const linhas = conteudoBrutoOriginal.split('\n');
+    const linhasTratadas = linhas.map(linha => {
+        // Se a linha parecer uma linha de texto comum (ex: começa com letra minúscula ou tem muitas palavras longas), podemos ignorar ou tratar com cuidado.
+        // Vamos usar uma regex rigorosa para acordes que evita pegar palavras como "A" de "A gente".
+        
+        // Regex para capturar acordes isolados (ex: C, Am7, F#m/A, Bb) com limites de palavra estritos
+        const regexAcordes = /\b([A-G](?:b|#)?(?:m|maj|min|dim|aug|sus)?[0-9]*(?:\/[A-G](?:b|#)?)?)\b/g;
+        
+        // Verifica se a linha tem cara de linha de cifra (contém majoritariamente espaços e acordes)
+        // Uma forma simples é ver se a maioria dos blocos separados por espaço são acordes válidos.
+        const palavras = linha.trim().split(/\s+/);
+        if (palavras.length === 0 || linha.trim() === '') return linha;
 
+        const ehLinhaDeAcordes = palavras.every(p => {
+            // Ignora pontuações ou traços comuns
+            if (/^[|/\-\(\)]+$/.test(p)) return true;
+            return /^[A-G](?:b|#)?(?:m|maj|min|dim|aug|sus)?[0-9]*(?:\/[A-G](?:b|#)?)?$/i.test(p);
+        });
 
-    // Transpõe cada acorde encontrado no texto original
-    let textoTransposto = conteudoBrutoOriginal.replace(regexAcordes, (acorde) => {
-        // Separa a nota principal do resto do acorde (ex: "Am7" vira nota "A" e sufixo "m7")
-        // Ou se tiver barra (ex: "C/E"), transpõe as duas partes
-        if (acorde.includes('/')) {
-            let partes = acorde.split('/');
-            return transporTom(partes[0], semitons) + '/' + transporTom(partes[1], semitons);
-        } else {
-            // Separa a letra base (ex: F#) do resto (ex: m7)
-            let matchNota = acorde.match(/^[A-G](#|b)?/);
-            if (!matchNota) return acorde;
-            let notaBase = matchNota[0];
-            let resto = acorde.slice(notaBase.length);
-
-            return transporTom(notaBase, semitons) + resto;
+        if (!ehLinhaDeAcordes) {
+            return linha; // Retorna a linha de letra intacta ("A gente", "Ação" não são alteradas)
         }
+
+        // Se for linha de acorde, aplica a transposição baseada nos semitons acumulados
+        return linha.replace(regexAcordes, (acorde) => {
+            if (acorde.includes('/')) {
+                let partes = acorde.split('/');
+                return transporTom(partes[0], semitonsAcumulados) + '/' + transporTom(partes[1], semitonsAcumulados);
+            } else {
+                let matchNota = acorde.match(/^[A-G](?:b|#)?/i);
+                if (!matchNota) return acorde;
+                let notaBase = matchNota[0];
+                let resto = acorde.slice(notaBase.length);
+
+                return transporTom(notaBase, semitonsAcumulados) + resto;
+            }
+        });
     });
 
-    // Atualiza o conteúdo exibido aplicando o destaque nos novos acordes
+    const textoTransposto = linhasTratadas.join('\n');
     document.getElementById('texto-cifra').innerHTML = destacarAcordes(textoTransposto);
 }
 
+function resetarTom() {
+    semitonsAcumulados = 0;
+    tomAtual = tomOriginal;
+    
+    const textoFormatado = destacarAcordes(conteudoBrutoOriginal);
+    document.getElementById('texto-cifra').innerHTML = textoFormatado;
+    
+    const badgeTom = document.querySelector('#cabecalho-cifra .badge');
+    if (badgeTom) {
+        badgeTom.textContent = `Tom: ${tomOriginal}`;
+    }
+}
+
+function destacarAcordes(texto) {
+    // Regex refinada para destacar acordes com segurança no HTML
+    const regexAcordes = /\b([A-G](?:b|#)?(?:m|maj|min|dim|aug|sus)?[0-9]*(?:\/[A-G](?:b|#)?)?)\b/g;
+    return texto.replace(regexAcordes, (match) => {
+        return `<span class="acorde">${match}</span>`;
+    });
+}
 // Funções de Atalho para os botões da tela
 function subirTom() {
     alterarTom(1);  // Sobe 1 semitom
@@ -400,17 +441,7 @@ function descerTom() {
     alterarTom(-1); // Desce 1 semitom
 }
 
-function resetarTom() {
-    
-    tomAtual = tomOriginal; // Restaura o tom original
-    document.getElementById('texto-cifra').innerHTML = destacarAcordes(conteudoBrutoOriginal);
-    
-    const badgeTom = document.querySelector('#cabecalho-cifra .badge');
-    if (badgeTom) {
-        badgeTom.textContent = `Tom: ${tomOriginal}`;
-    }
-    
-}
+
 
 
 

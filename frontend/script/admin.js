@@ -125,8 +125,8 @@ async function carregarArtistas() {
             const id = a.idArtista || a.id;
             
             // Junta os nomes dos gêneros do artista separados por vírgula
-            const nomesGeneros = a.generos && a.generos.length > 0 
-                ? a.generos.map(g => g.nomeGenero).join(', ') 
+            const nomesGeneros = a.generosArtista && a.generosArtista.length > 0 
+                ? a.generosArtista.map(g => g.nomeGenero).join(', ') 
                 : 'Nenhum gênero';
 
             tbody.innerHTML += `
@@ -456,7 +456,7 @@ async function editarMusica(idMusica) {
         const todosGeneros = await resGeneros.json();
 
         // 2. Cria as opções de artistas em HTML (marcando os que a música já tem)
-        const idsArtistasAtuais = musica.artistas ? musica.artistas.map(a => a.idArtista || a.id) : [];
+        const idsArtistasAtuais = musica.artistasMusica ? musica.artistasMusica.map(a => a.idArtista || a.id) : [];
         let optionsArtistas = todosArtistas.map(a => {
             const id = a.idArtista || a.id;
             const selecionado = idsArtistasAtuais.includes(id) ? 'selected' : '';
@@ -464,7 +464,7 @@ async function editarMusica(idMusica) {
         }).join('');
 
         // 3. Cria as opções de gêneros em HTML (marcando os que a música já tem)
-        const idsGenerosAtuais = musica.generos ? musica.generos.map(g => g.idGenero || g.id) : [];
+        const idsGenerosAtuais = musica.generosMusica ? musica.generosMusica.map(g => g.idGenero || g.id) : [];
         let optionsGeneros = todosGeneros.map(g => {
             const id = g.idGenero || g.id;
             const selecionado = idsGenerosAtuais.includes(id) ? 'selected' : '';
