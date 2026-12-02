@@ -8,7 +8,7 @@ public class CifraRequestDTO {
     private Long idUsuario;
     private Long idMusica;
     private String linkYoutubeCifra;
-
+    
     public CifraRequestDTO() {
     }
 

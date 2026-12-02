@@ -10,9 +10,9 @@ public class CifraResponseDTO {
     private String tomCifra;
     private String versaoCover;
     private StatusCifra statusCifra;
-    private String linkYoutubeCifra;
     private UsuarioResponseDTO usuario;
     private MusicaResponseDTO musica;
+    private String linkYoutubeCifra;
 
     public CifraResponseDTO(Cifra cifra){
         this.idCifra = cifra.getIdCifraPK();
@@ -79,7 +79,7 @@ public class CifraResponseDTO {
 
     public void setIdCifra(Long idCifra) {
         this.idCifra = idCifra;
-    }
+    }    
 
     public String getLinkYoutubeCifra() {
         return linkYoutubeCifra;
