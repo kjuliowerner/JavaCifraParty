@@ -12,14 +12,17 @@ public class CifraResponseDTO {
     private StatusCifra statusCifra;
     private UsuarioResponseDTO usuario;
     private MusicaResponseDTO musica;
+    private String linkYoutubeCifra;
 
     public CifraResponseDTO(Cifra cifra){
+        this.idCifra = cifra.getIdCifraPK();
         this.conteudoCifra = cifra.getConteudoCifra();
         this.tomCifra = cifra.getTomCifra();
         this.versaoCover = cifra.getVersaoCover();
         this.statusCifra = cifra.getStatusCifra();
         this.usuario = new UsuarioResponseDTO(cifra.getUsuario());
         this.musica = new MusicaResponseDTO(cifra.getMusica());
+        this.linkYoutubeCifra = cifra.getLinkYoutubeCifra();
     }
 
     public String getConteudoCifra() {
@@ -77,4 +80,12 @@ public class CifraResponseDTO {
     public void setIdCifra(Long idCifra) {
         this.idCifra = idCifra;
     }    
+
+    public String getLinkYoutubeCifra() {
+        return linkYoutubeCifra;
+    }
+
+    public void setLinkYoutubeCifra(String linkYoutubeCifra) {
+        this.linkYoutubeCifra = linkYoutubeCifra;
+    }
 }

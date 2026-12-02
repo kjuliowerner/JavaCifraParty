@@ -92,18 +92,16 @@ public class UsuarioService {
             }
         });
 
-        if (usuarioAtualizado.getSenhaUsuario() == null || usuarioAtualizado.getSenhaUsuario().trim().isEmpty()){
-            throw new RuntimeException("O campo da senha do usuário não pode estar em branco!");
-        }
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-        if (usuarioAtualizado.getSenhaUsuario().length() < 6){
-            throw new RuntimeException("A senha deve ter ao menos 6 dígitos!");
+        String nova = usuarioAtualizado.getSenhaUsuario();
+        if (nova != null && !nova.isBlank()) {
+            if (nova.length() < 6) throw new RuntimeException("A senha deve ter ao menos 6 dígitos!");
+            usuarioExistente.setSenhaUsuario(encoder.encode(nova));
         }
 
         usuarioExistente.setNomeUsuario(usuarioAtualizado.getNomeUsuario());
         usuarioExistente.setEmailUsuario(usuarioAtualizado.getEmailUsuario());
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        usuarioExistente.setSenhaUsuario(encoder.encode(usuarioAtualizado.getSenhaUsuario()));
 
         return usuarioRepository.save(usuarioExistente);
     }
