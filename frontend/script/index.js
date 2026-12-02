@@ -16,12 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 const textoDigitado = evento.target.value.toLowerCase().trim();
                 const listaFiltrada = todasAsMusicas.filter(item => {
                     const matchMusica = item.nomeMusica?.toLowerCase().includes(textoDigitado);
-                    const matchArtista = item.artistas && item.artistas.some(artista => 
+                    const matchArtista = item.artistasMusica && item.artistasMusica.some(artista => 
                         artista.nomeArtista?.toLowerCase().includes(textoDigitado)
                     );
                     
                     // Adiciona a verificação no array de gêneros
-                    const matchGenero = item.generos && item.generos.some(genero => 
+                    const matchGenero = item.generosMusica && item.generosMusica.some(genero => 
                         genero.nomeGenero?.toLowerCase().includes(textoDigitado)
                     );
                     

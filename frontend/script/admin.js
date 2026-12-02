@@ -395,7 +395,7 @@ async function editarArtista(idAtual, nomeAtual) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 nomeArtista: novoNome,
-                idGeneros: (artistaAtual.generos || []).map(g => g.idGenero), // Garante pelo menos o array preenchido
+                idGeneros: (artistaAtual.generosArtista || []).map(g => g.idGenero), // Garante pelo menos o array preenchido
                 fotoArtista: artistaAtual.fotoArtista || null // Preserva a foto
             })
         });

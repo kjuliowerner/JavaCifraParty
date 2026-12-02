@@ -54,8 +54,10 @@ function carregarCifra(idMusica) {
         // @ts-ignore
         .then(musica => {
             // Em seguida, busca as cifras/versões associadas a esta música
-            return fetch(`${API}/musicas/${idMusica}/cifras`) // AQUI
+            return fetch(`${API}/cifras`) // AQUI
                 .then(res => res.json())
+                .then(todas => todas.filter(c => c.musica && String(c.musica.idMusica) === String(idMusica)
+                     && c.statusCifra === 'APROVADO'))
                 .then(cifras => {
                     if (!cifras || cifras.length === 0) {
                         cabecalho.innerHTML = '<p class="text-danger">Música não encontrada.</p>';
@@ -181,7 +183,7 @@ let intervaloRolagem = null;
 const velocidadeRolagem = 40; 
 
 function rolagemAutomatica() {
-    const cardCifra = document.querySelector('#card-cifras');
+    const cardCifra = document.querySelector('#texto-cifra');
     const iconeBotao = document.querySelector('#scroll i');
 
     if (intervaloRolagem) {
@@ -300,6 +302,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            const idUsuario = usuarioSalvo.idUsuario || usuarioSalvo.id;
+
+            if (!cifraAtualId) {
+            alert('Erro: Cifra atual não identificada.');
+            return;
+        }
+
             const textarea = formComentario.querySelector('textarea');
             const conteudo = textarea.value.trim();
 
@@ -310,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
 
             try {
-                const resposta = await fetch(`${API}/comentarios/cifras/${cifraAtualId}/usuarios/${usuarioSalvo.idUsuario}`, {
+                const resposta = await fetch(`${API}/comentarios/cifras/${cifraAtualId}/usuarios/${idUsuario}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(dadosComentario)

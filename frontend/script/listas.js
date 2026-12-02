@@ -195,13 +195,15 @@ async function adicionarMusicaNaLista() {
     }
 
     try {
-        const resCifras = await fetch(`${API}/listas/musicas/${idMusica}/cifras`);
+        const resCifras = await fetch(`${API}/cifras`);
         
         if (!resCifras.ok) {
             throw new Error('Erro ao buscar cifras.');
         }
+        
+        const todas = await resCifras.json();
+        const cifras = todas.filter(c => c.musica && String(c.musica.idMusica) === String(idMusica) && c.statusCifra === 'APROVADO');
 
-        const cifras = await resCifras.json();
 
         if (!cifras || cifras.length === 0) {
             return Swal.fire('Aviso', 'Esta música ainda não tem cifra aprovada.', 'warning');
