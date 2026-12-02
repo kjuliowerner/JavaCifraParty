@@ -1,6 +1,7 @@
 package com.cifraparty.cifraparty.services;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,15 @@ public class CifraService {
     // listar cifra por id
     public Cifra listarPorId(Long id){
         return cifraRepository.findById(id).orElseThrow(() -> new RuntimeException("Cifra não encontrada com o ID: " + id));
+    }
+
+    public List<Cifra> listarAprovadasPorMusica(Long idMusica){
+
+        Musica musica = musicaRepository.findById(idMusica).orElseThrow(() -> new RuntimeException("Música não encontrada com o ID: " + idMusica));
+
+        return cifraRepository.findByMusica(musica).stream()
+            .filter(cifra -> cifra.getStatusCifra() == StatusCifra.APROVADO)
+            .collect(Collectors.toList());
     }
 
     // inserir nova cifra

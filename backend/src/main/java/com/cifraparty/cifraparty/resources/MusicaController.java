@@ -4,9 +4,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cifraparty.cifraparty.services.ArtistaService;
+import com.cifraparty.cifraparty.services.CifraService;
 import com.cifraparty.cifraparty.services.GeneroService;
 import com.cifraparty.cifraparty.services.MusicaService;
-
+import com.cifraparty.cifraparty.dtos.CifraResponseDTO;
 import com.cifraparty.cifraparty.dtos.MusicaRequestDTO;
 import com.cifraparty.cifraparty.dtos.MusicaResponseDTO;
 import com.cifraparty.cifraparty.entities.Artista;
@@ -26,6 +27,8 @@ import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController 
 @RequestMapping("/musicas")
@@ -35,11 +38,13 @@ public class MusicaController {
     private final MusicaService musicaService;
     private final GeneroService generoService;
     private final ArtistaService artistaService;
+    private final CifraService cifraService;
 
-    public MusicaController(MusicaService musicaService, GeneroService generoService, ArtistaService artistaService){
+    public MusicaController(MusicaService musicaService, GeneroService generoService, ArtistaService artistaService, CifraService cifraService){
         this.musicaService = musicaService;
         this.generoService = generoService;
         this.artistaService = artistaService;
+        this.cifraService = cifraService;
     }
 
     // método GET todos
@@ -57,6 +62,14 @@ public class MusicaController {
     public ResponseEntity<MusicaResponseDTO> listarPorId(@PathVariable Long id) {
         Musica musica = musicaService.listarPorId(id);
         return ResponseEntity.status(HttpStatus.OK).body(new MusicaResponseDTO(musica));
+    }
+
+    @GetMapping("/{id}/cifras")
+    public ResponseEntity<List<CifraResponseDTO>> cifrasAprovadasPorMusica(@PathVariable Long id) {
+        return ResponseEntity.ok(
+            cifraService.listarAprovadasPorMusica(id)
+                .stream().map(CifraResponseDTO::new).toList()
+        );
     }
 
     // método POST

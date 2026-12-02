@@ -7,7 +7,8 @@ public class CifraRequestDTO {
     private String versaoCover;
     private Long idUsuario;
     private Long idMusica;
-    
+    private String linkYoutubeCifra;
+
     public CifraRequestDTO() {
     }
 
@@ -49,5 +50,13 @@ public class CifraRequestDTO {
 
     public void setIdMusica(Long idMusica) {
         this.idMusica = idMusica;
+    }
+
+    public String getLinkYoutubeCifra() {
+        return linkYoutubeCifra;
+    }
+
+    public void setLinkYoutubeCifra(String linkYoutubeCifra) {
+        this.linkYoutubeCifra = linkYoutubeCifra;
     }
 }
