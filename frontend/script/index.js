@@ -68,7 +68,7 @@ function filtrarPorGeneros(generoBuscado) {
     }
 
     const listaFiltrada = todasAsMusicas.filter(musica => {
-        return musica.generos && musica.generos.some(g => 
+        return musica.generosMusica && musica.generosMusica.some(g => 
             g.nomeGenero.toLowerCase() === generoBuscado.toLowerCase()
         );
     });
@@ -88,12 +88,12 @@ function carregarArtistas() {
             artistas.forEach(artista => {
                 const foto = artista.fotoArtista || 'https://via.placeholder.com/100';
 
-                const idArtista = artista.idArtistaPK || artista.id;
+                const idArtista = artista.idArtista || artista.id;
             container.innerHTML += `
-                <div class="col-6 col-md-3 col-lg-2 mb-4 text-center">
+                <div class="col-2 col-md-3 col-lg-2 mb-4 text-center">
                     <a href="artista.html?id=${idArtista}" class="text-decoration-none text-dark">
                         <img src="${foto}" alt="${artista.nomeArtista}" class="rounded-circle mb-2 shadow-sm" style="width: 100px; height: 100px; object-fit: cover;">
-                        <h6 class="text-truncate">${artista.nomeArtista}</h6>
+                        <h6 class="text-truncate" style="color: #ff007f;"><b>${artista.nomeArtista}</b></h6>
                     </a>
                 </div>
                 `;
@@ -118,14 +118,14 @@ function renderizarNaTela(lista) {
     }
 
     lista.forEach(musica => {
-        const nomeArtista = (musica.artistas && musica.artistas.length > 0) ? musica.artistas[0].nomeArtista : 'Artista desconhecido';
-        const nomeGenero = (musica.generos && musica.generos.length > 0) ? musica.generos[0].nomeGenero : 'Geral';
-        
-        container.innerHTML += `
-            <div class="col-md-4 col-lg-3 mb-4">
+    
+        const nomeArtista = (musica.artistasMusica && musica.artistasMusica.length > 0) ? musica.artistasMusica[0].nomeArtista : 'Artista desconhecido';
+        const nomeGenero = (musica.generosMusica && musica.generosMusica.length > 0) ? musica.generosMusica[0].nomeGenero : 'Geral';
+                container.innerHTML += `
+            <div class="col-3 col-md-2 col-lg-3 mb-4">
                 <div class="card bg-dark text-white border-secondary h-100">
                     <div class="card-body d-flex flex-column">
-                        <h5 class="card-title">${musica.nomeMusica}</h5>
+                        <h5 class="card-title"><b>${musica.nomeMusica}</b></h5>
                         <p class="card-text text-secondary mb-2">${nomeArtista}</p>
                         <span class="badge bg-secondary align-self-start mb-2">Tom: ${musica.tomMusica || 'N/A'}</span>
                         <span class="badge bg-dark border border-light align-self-start mb-3">${nomeGenero}</span>

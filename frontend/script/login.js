@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         text: 'Você será redirecionado.'
                     }).then(() => {
                         if (data.tipoUsuario === 'ADMIN' || data.tipoUsuario === 'ROLE_ADMIN') {
-                            window.location.href = 'admin.html'; 
+                            window.location.href = 'admin.html';
                         } else {
                             window.location.href = 'index.html';
                         }

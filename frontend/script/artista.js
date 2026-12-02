@@ -34,8 +34,9 @@ async function carregarDetalhesArtista(id) {
 
         // Trata a lista de gêneros
         const generoSpan = document.getElementById('artista-genero');
-        if (artista.generos && artista.generos.length > 0) {
-            const nomesGeneros = artista.generos.map(g => g.nomeGenero).join(', ');
+        const listaGeneros = artista.generosArtista || artista.generos;
+        if ( listaGeneros && listaGeneros.length > 0) {
+            const nomesGeneros = listaGeneros.map(g => g.nomeGenero).join(', ');
             generoSpan.textContent = nomesGeneros;
         } else {
             generoSpan.textContent = 'Geral';
@@ -59,8 +60,8 @@ async function carregarMusicasDoArtista(idArtista) {
         const todasMusicas = await res.json();
        
         const musicasArtista = todasMusicas.filter(m => {
-            if (!m.artistas) return false;
-            return m.artistas.some(a => (a.idArtista == idArtista || a.id == idArtista));
+            if (!m.artistasMusica) return false;
+            return m.artistasMusica.some(a => (a.idArtista == idArtista || a.id == idArtista));
         });
 
         tbody.innerHTML = '';

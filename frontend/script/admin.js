@@ -512,21 +512,17 @@ async function editarMusica(idMusica) {
 
                 // Pega os artistas selecionados no multiselect do modal
                 const selectArtistas = document.getElementById('swal-select-artistas');
-                const artistasSelecionados = Array.from(selectArtistas.selectedOptions).map(opt => ({
-                    idArtista: Number(opt.value)
-                }));
+                const artistasSelecionados = Array.from(selectArtistas.selectedOptions).map(opt => Number(opt.value));
 
                 // Pega os gêneros selecionados no multiselect do modal
                 const selectGeneros = document.getElementById('swal-select-generos');
-                const generosSelecionados = Array.from(selectGeneros.selectedOptions).map(opt => ({
-                    idGenero: Number(opt.value)
-                }));
+                const generosSelecionados = Array.from(selectGeneros.selectedOptions).map(opt => Number(opt.value));
 
                 return {
                     nomeMusica: nome,
                     tomMusica: document.getElementById('swal-input-tom').value.trim(),
-                    artistas: artistasSelecionados,
-                    generos: generosSelecionados
+                    idArtistas: artistasSelecionados,
+                    idGeneros: generosSelecionados
                 }
             }
         });

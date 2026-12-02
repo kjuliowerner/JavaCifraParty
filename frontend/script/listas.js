@@ -39,7 +39,7 @@ async function carregarListasUsuario() {
     container.innerHTML = '<span class="text-secondary small">Carregando...</span>';
 
     try {
-        const res = await fetch(`${API}/listas/usuario/${idUsuario}`);
+        const res = await fetch(`${API}/listas/usuario/${idUsuario}`); 
         const listas = await res.json();
         container.innerHTML = '';
 
@@ -78,7 +78,6 @@ async function criarLista() {
     const idUsuario = usuarioLogado.idUsuario || usuarioLogado.id;
 
     try {
-        // CORRIGIDO: Uso correto de crases (``) para interpolação da variável na URL
         const res = await fetch(`${API}/listas/usuario/${idUsuario}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -190,12 +189,13 @@ async function carregarMusicasDaLista(idLista) {
 
 async function adicionarMusicaNaLista() {
     const idMusica = document.getElementById('select-musicas').value;
+
     if (!idMusica || !listaSelecionadaId) {
         return Swal.fire('Atenção', 'Selecione uma música na lista acima primeiro.', 'warning');
     }
 
     try {
-        const resCifras = await fetch(`${API}/musicas/${idMusica}/cifras`);
+        const resCifras = await fetch(`${API}/listas/musicas`);
         
         if (!resCifras.ok) {
             throw new Error('Erro ao buscar cifras.');

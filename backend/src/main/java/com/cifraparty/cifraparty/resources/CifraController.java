@@ -1,24 +1,24 @@
 package com.cifraparty.cifraparty.resources;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.cifraparty.cifraparty.services.CifraService;
 import com.cifraparty.cifraparty.dtos.CifraRequestDTO;
 import com.cifraparty.cifraparty.dtos.CifraResponseDTO;
 import com.cifraparty.cifraparty.entities.Cifra;
-
-import java.util.List;
-import java.util.stream.Collectors;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PutMapping;
+import com.cifraparty.cifraparty.services.CifraService;
 
 @RestController
 @RequestMapping("/cifras")
@@ -46,13 +46,14 @@ public class CifraController {
         return ResponseEntity.status(HttpStatus.OK).body(new CifraResponseDTO(cifra));
     }
 
-    @PostMapping
+    @PostMapping //("/musica/{idMusica}/usuario/{idUsuario}")
     public ResponseEntity<CifraResponseDTO> inserir(@PathVariable Long idMusica, @PathVariable Long idUsuario, @RequestBody CifraRequestDTO dto) {
         
         Cifra cifra = new Cifra();
         cifra.setConteudoCifra(dto.getConteudoCifra());
         cifra.setTomCifra(dto.getTomCifra());
         cifra.setVersaoCover(dto.getVersaoCover());
+        //cifra.setLinkYoutubeCifra(dto.getlinkYoutubeCifra());
 
         Cifra novaCifra = cifraService.enviarCifraParaAnalise(idUsuario, idMusica, cifra);
         return ResponseEntity.status(HttpStatus.CREATED).body(new CifraResponseDTO(novaCifra));
